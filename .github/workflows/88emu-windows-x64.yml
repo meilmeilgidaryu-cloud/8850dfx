@@ -57,9 +57,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: build
-          key: 88emu-windows-x64-${{ runner.os }}-${{ github.sha }}-${{ hashFiles('CMakeLists.txt', 'CMakePresets.json', 'source/**/CMakeLists.txt', '.gitmodules') }}
+          key: 88emu-windows-x64-v1-${{ runner.os }}-${{ runner.arch }}-msvc-vs2022-release-${{ hashFiles('CMakeLists.txt', 'CMakePresets.json', 'source/**/CMakeLists.txt', '.gitmodules') }}-${{ github.sha }}
           restore-keys: |
-            88emu-windows-x64-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'CMakePresets.json', 'source/**/CMakeLists.txt', '.gitmodules') }}-
+            88emu-windows-x64-v1-${{ runner.os }}-${{ runner.arch }}-msvc-vs2022-release-${{ hashFiles('CMakeLists.txt', 'CMakePresets.json', 'source/**/CMakeLists.txt', '.gitmodules') }}-
             88emu-windows-x64-${{ runner.os }}-
 
       - name: Configure 88emu only
