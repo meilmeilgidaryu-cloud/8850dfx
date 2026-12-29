@@ -33,16 +33,17 @@ on:
 permissions:
   contents: read
 
+env:
+  BUILD_TYPE: Release
+  SCCACHE_CACHE_SIZE: 8G
+
 jobs:
   build:
-    name: 88emuPlayer - Windows x64
+    name: 88emuPlayer - Windows x64 / Ninja / MSVC
     runs-on: windows-2022
     timeout-minutes: 60
-    env:
-      BUILD_TYPE: Release
     steps:
-      - name: Checkout with submodules
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           submodules: recursive
 
@@ -51,23 +52,32 @@ jobs:
         with:
           arch: x64
 
-      # Cache the configured build tree and compiled objects. A commit-specific key
-      # lets every run save its incremental changes; restore-keys reuse the last build.
-      - name: Restore Windows x64 CMake build cache
+      - name: Set up Ninja
+        uses: seanmiddleditch/gha-setup-ninja@master
+
+      - name: Set up persistent MSVC compiler cache
+        uses: hendrikmuhs/ccache-action@v1.2.26
+        with:
+          variant: sccache
+          install: binary
+          key: windows-x64-msvc-release-v1
+
+      - name: Restore 88emu Windows x64 build and dependency cache
         uses: actions/cache@v4
         with:
           path: build
-          key: 88emu-windows-x64-v1-${{ runner.os }}-${{ runner.arch }}-msvc-vs2022-release-${{ hashFiles('CMakeLists.txt', 'CMakePresets.json', 'source/**/CMakeLists.txt', '.gitmodules') }}-${{ github.sha }}
+          key: 88emu-windows-x64-v2-${{ runner.os }}-${{ runner.arch }}-ninja-msvc-release-${{ hashFiles('CMakeLists.txt', 'CMakePresets.json', 'source/**/CMakeLists.txt', '.gitmodules') }}-${{ github.sha }}
           restore-keys: |
-            88emu-windows-x64-v1-${{ runner.os }}-${{ runner.arch }}-msvc-vs2022-release-${{ hashFiles('CMakeLists.txt', 'CMakePresets.json', 'source/**/CMakeLists.txt', '.gitmodules') }}-
+            88emu-windows-x64-v2-${{ runner.os }}-${{ runner.arch }}-ninja-msvc-release-${{ hashFiles('CMakeLists.txt', 'CMakePresets.json', 'source/**/CMakeLists.txt', '.gitmodules') }}-
 
       - name: Configure 88emu only
-        shell: pwsh
-        run: |
-          cmake --preset github-Windows -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -Dgearmulator_BUILD_JUCEPLUGIN=ON -Dgearmulator_BUILD_JUCEPLUGIN_Standalone=ON -Dgearmulator_BUILD_JUCEPLUGIN_CLAP=OFF -Dgearmulator_BUILD_INSTALLER=OFF -Dgearmulator_COMPONENT_DSPBRIDGE=OFF -Dgearmulator_SYNTH_OSIRUS=OFF -Dgearmulator_SYNTH_OSTIRUS=OFF -Dgearmulator_SYNTH_VAVRA=OFF -Dgearmulator_SYNTH_GOLDFINGER=OFF -Dgearmulator_SYNTH_XENIA=OFF -Dgearmulator_SYNTH_NODALRED2X=OFF -Dgearmulator_SYNTH_JE8086=OFF -Dgearmulator_SYNTH_88EMU=ON -Dgearmulator_SYNTH_SXX330=OFF -Dgearmulator_SYNTH_OL3S=OFF -Dgearmulator_SYNTH_DIGISPACE=OFF -Dgearmulator_SYNTH_JADE=OFF -Dgearmulator_SYNTH_SONIQVX=OFF -Dgearmulator_SYNTH_NOVA=OFF
+        run: >-
+          cmake --preset github-Windows-Ninja-88emu
+          -DCMAKE_C_COMPILER_LAUNCHER=sccache
+          -DCMAKE_CXX_COMPILER_LAUNCHER=sccache
 
       - name: Build 88emu standalone and CLI
-        run: cmake --build build --config Release --target 88emuplayer_Standalone 88EmuCli --parallel 4
+        run: cmake --build build --target 88emuplayer_Standalone 88EmuCli --parallel 4
 
       - name: Stage standalone package
         shell: pwsh
@@ -86,3 +96,11 @@ jobs:
           path: 88emuPlayer-windows-x64.zip
           if-no-files-found: error
           retention-days: 14
+
+      - name: Show compiler cache statistics
+        if: always()
+        shell: pwsh
+        run: |
+          if (Get-Command sccache -ErrorAction SilentlyContinue) {
+            sccache --show-stats
+          }
