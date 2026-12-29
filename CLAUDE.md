@@ -3,7 +3,7 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 
-> **Repository-wide AI development policy:** Read the root `AGENTS.md` before starting work. It is the shared instruction source for all AI coding agents and defines the required GitHub-first, GitHub-hosted-runner workflow and cache-first build policy. The commands below are useful build references, but AI-assisted development and authoritative builds must use GitHub Actions on a GitHub-hosted runner unless the user explicitly asks for a local build. The user's PC is for final hands-on application/DAW/MIDI/audio validation, not the primary development or build machine.
+> **Binding AI work policy:** Before any task, read `AI_WORK_POLICY.md` and the root `AGENTS.md`. This repository's rules apply to every coding agent: work only in `meilmeilgidaryu-cloud/8850dfx`; use GitHub-hosted runners only (default `windows-2022`, never self-hosted); build Windows only by default; and aggressively reuse caches to avoid repeated installs and builds. Non-Windows builds are allowed only when explicitly requested or required by the task, and then only the minimum needed. The user's PC is for final hands-on application/DAW/MIDI/audio validation, not the routine development/build host. The commands below are technical references, not permission to run non-Windows builds.
 
 ## Project Overview
 
