@@ -55,7 +55,8 @@ jobs:
         run: cmake --build --preset github-Windows-Ninja --parallel 6
 
       - name: Package
-        run: cpack --preset github-Windows-Ninja
+        working-directory: ${{ github.workspace }}/build
+        run: cmake -P ${{ github.workspace }}/scripts/pack.cmake
 
       - name: Create Changelog
         shell: pwsh
