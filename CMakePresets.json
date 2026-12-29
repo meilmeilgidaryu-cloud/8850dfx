@@ -129,6 +129,39 @@
       }
     },
     {
+      "name": "github-Windows-Ninja-88emu",
+      "inherits": "github-base",
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "BUILD_TESTING": "OFF",
+        "gearmulator_BUILD_JUCEPLUGIN": "ON",
+        "gearmulator_BUILD_JUCEPLUGIN_Standalone": "ON",
+        "gearmulator_BUILD_JUCEPLUGIN_CLAP": "OFF",
+        "gearmulator_BUILD_INSTALLER": "OFF",
+        "gearmulator_COMPONENT_DSPBRIDGE": "OFF",
+        "gearmulator_SYNTH_OSIRUS": "OFF",
+        "gearmulator_SYNTH_OSTIRUS": "OFF",
+        "gearmulator_SYNTH_VAVRA": "OFF",
+        "gearmulator_SYNTH_GOLDFINGER": "OFF",
+        "gearmulator_SYNTH_XENIA": "OFF",
+        "gearmulator_SYNTH_NODALRED2X": "OFF",
+        "gearmulator_SYNTH_JE8086": "OFF",
+        "gearmulator_SYNTH_88EMU": "ON",
+        "gearmulator_SYNTH_SXX330": "OFF",
+        "gearmulator_SYNTH_OL3S": "OFF",
+        "gearmulator_SYNTH_DIGISPACE": "OFF",
+        "gearmulator_SYNTH_JADE": "OFF",
+        "gearmulator_SYNTH_SONIQVX": "OFF",
+        "gearmulator_SYNTH_NOVA": "OFF"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    },
+    {
       "name": "github-macOS",
       "inherits": "github-base",
 	  "generator": "Xcode"
@@ -174,6 +207,11 @@
       "name": "github-Windows-Ninja",
       "inherits": "default",
       "configurePreset": "github-Windows-Ninja"
+    },
+    {
+      "name": "github-Windows-Ninja-88emu",
+      "inherits": "default",
+      "configurePreset": "github-Windows-Ninja-88emu"
     },
     {
       "name": "github-macOS",
