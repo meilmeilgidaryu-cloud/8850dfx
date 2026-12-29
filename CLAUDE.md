@@ -13,7 +13,7 @@ The project emphasises **accuracy of emulation over shortcuts** — the goal is 
 
 ## Build Commands
 
-**Current dev setup uses `temp/cmake_vs26` with Visual Studio 2026.**
+**Local developer reference:** local builds may use `temp/cmake_vs26` with Visual Studio 2026. AI-assisted builds must instead use the GitHub Actions Windows x64 Ninja/MSVC workflow and the `github-Windows-Ninja` preset described in the CI/CD section below.
 
 ```bash
 # Configure (Windows)
