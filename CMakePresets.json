@@ -116,6 +116,19 @@
 	  "generator": ""
     },
     {
+      "name": "github-Windows-Ninja",
+      "inherits": "github-base",
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    },
+    {
       "name": "github-macOS",
       "inherits": "github-base",
 	  "generator": "Xcode"
@@ -158,6 +171,11 @@
       "configurePreset": "github-Windows"
     },
     {
+      "name": "github-Windows-Ninja",
+      "inherits": "default",
+      "configurePreset": "github-Windows-Ninja"
+    },
+    {
       "name": "github-macOS",
       "inherits": "default",
       "configurePreset": "github-macOS"
@@ -175,6 +193,13 @@
       "configurePreset": "github-Windows",
       "generators":
 	  [
+        "ZIP"
+      ]
+    },
+    {
+      "name": "github-Windows-Ninja",
+      "configurePreset": "github-Windows-Ninja",
+      "generators": [
         "ZIP"
       ]
     },
