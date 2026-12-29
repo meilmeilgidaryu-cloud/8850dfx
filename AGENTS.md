@@ -71,7 +71,7 @@ Before changing code or workflows:
 The routine CI platform is Windows x64 on the GitHub-hosted `windows-2022` runner. Keep the two source-validation workflows focused:
 
 - **General product build** — `.github/workflows/cmake.yml`: Windows x64 only, using the `github-Windows-Ninja` preset, MSVC, and sccache. It covers shared/source changes except `source/ronaldo/88emu/**`.
-- **88emu focused build** — `.github/workflows/88emu-windows-x64.yml`: Windows x64 only, using its focused CMake configuration and its own Visual Studio build-tree cache. Run it for 88emu and its real shared dependencies, not unrelated synth changes.
+- **88emu focused build** — `.github/workflows/88emu-windows-x64.yml`: Windows x64 only, using its focused Ninja CMake preset, MSVC and sccache. Its build-tree cache is isolated from the general product build. Run it for 88emu and its real shared dependencies, not unrelated synth changes.
 - **Nightly and release workflows** — `.github/workflows/nightly.yml` and `.github/workflows/release.yml`: Windows x64 only by default. Do not add Linux, macOS, Android, or other OS jobs unless a user explicitly requests them or the concrete release/compatibility task requires them.
 - The general, nightly, and release workflows share a compatible Windows x64 Ninja build-cache namespace and the MSVC compiler cache. The 88emu workflow has a distinct build-tree cache because it uses a different generator and target configuration.
 
