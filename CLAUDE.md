@@ -253,14 +253,20 @@ The Microwave II/XT and microQ support voice expansion via extra DSP boards; in 
 
 ## CI/CD
 
-**GitHub Actions** (`.github/workflows/`): `cmake.yml` (matrix: Ubuntu, macOS 15, Windows 2022, default + Ninja generators), `nightly.yml`, `release.yml`. Linux CI deps: `sudo apt install -y libgl1-mesa-dev xorg-dev libasound2-dev libcurl4-openssl-dev libjack-jackd2-dev` (without the JACK headers the Linux standalones lose JACK, CMake warns).
+**GitHub Actions** (`.github/workflows/`) is the authoritative build and release path for AI-assisted work. The routine platform is Windows x64 on the GitHub-hosted `windows-2022` runner:
 
-**Jenkins** (private) — three jobs:
-- **`dsp56300_main`** — single-platform build, inline pipeline (`scripts/Jenkinsfile` is a manually-synced mirror, not loaded from SCM). Stages: Checkout → Compile → Pack → Integration Tests → Deploy → Upload → GitHub. Params: `Branch`, `AgentLabel`, `Synths` (cmake `-D` flag string), `DisplayName`, `FXPlugins`, `Deploy`, `Upload`, `GitHub`, `IntegrationTests`, `UploadFolder`.
-- **`dsp56300_main_multi`** — multi-platform orchestrator, inline pipeline (`scripts/JenkinsfileMulti`). Triggers `dsp56300_main` in parallel per platform; per-synth booleans (`SynthOsirus`, `SynthOsTIrus`, `SynthVavra`, `SynthXenia`, `SynthNodalRed2x`, `SynthJe8086`, `DSPBridge`) are assembled into the `Synths` string. `UploadFolder`: `internal`, `alpha`, `beta`, `donators`. Posts an MQTT notification on completion.
+- `cmake.yml` — shared/product build on Windows x64 with Ninja, MSVC and sccache; uses the shared incremental CMake build cache.
+- `88emu-windows-x64.yml` — focused 88emu Windows x64 build; retains a separate cached Visual Studio build tree.
+- `nightly.yml` — scheduled/manual Windows x64 nightly build.
+- `release.yml` — manually triggered Windows x64 release package and draft GitHub Release.
+
+The general, nightly and release workflows use the `github-Windows-Ninja` CMake preset and share compatible cache keys. CMake's `build` directory preserves FetchContent/dependency and incremental build state; sccache preserves MSVC compiler results across runs. Cache keys must remain partitioned by OS, architecture, compiler, generator, configuration and material build inputs. Do not add non-Windows matrix jobs for routine development. Linux/macOS/Android builds are allowed only for an explicit user request or a task that directly requires platform-specific validation, and then only for the minimum relevant target on a GitHub-hosted runner.
+
+**Jenkins** remains a legacy/private CI system documented below. AI-assisted tasks must not use Jenkins agents or self-hosted runners; use GitHub-hosted Actions runners only.
+
+- **`dsp56300_main`** — single-platform legacy job, inline pipeline (`scripts/Jenkinsfile` is a manually-synced mirror, not loaded from SCM). Stages: Checkout → Compile → Pack → Integration Tests → Deploy → Upload → GitHub.
+- **`dsp56300_main_multi`** — legacy multi-platform orchestrator (`scripts/JenkinsfileMulti`), retained for existing manual operations only.
 - **`dsp56300_copy`** — rclone archival of build artifacts.
-
-Agent labels: `win`, `mac`, `linux && arm`, `linux && x86`.
 
 ## YouTrack Issue Tracker
 
