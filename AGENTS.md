@@ -66,17 +66,25 @@ Before changing code or workflows:
 
 
 
-## Path-filtered CI: avoid unnecessary work
+## Path-filtered CI: Windows-first and cache-aware
 
-The binding policy is Windows-only for routine development and validation. Preserve the repository's focused path filters and avoid broad or duplicated builds.
+The routine CI platform is Windows x64 on the GitHub-hosted `windows-2022` runner. Keep the two source-validation workflows focused:
 
-- **General product build** — `.github/workflows/cmake.yml`: routine source/build validation must use the Windows GitHub-hosted runner only. A change to unrelated source must not cause additional product/platform builds beyond the affected target scope.
-- **88emu focused build** — `.github/workflows/88emu-windows-x64.yml`: keep this as the focused Windows x64 validation path for 88emu and its real shared dependencies. Do not run it for unrelated synth code or documentation-only changes.
-- **Nightly and release workflows**: do not initiate non-Windows jobs as routine development checks. Non-Windows release/compatibility jobs are permitted only when the release request or task explicitly needs those deliverables or validation.
-- Keep explicit `paths:` allowlists synchronized for `push` and `pull_request`. Documentation-only edits (including Markdown, `README.md`, `AGENTS.md`, `AI_WORK_POLICY.md`, `CLAUDE.md`, Copilot instructions, and `doc/**`) must not start compile/package jobs unless a documented generator makes a particular file a real build input.
-- Keep `workflow_dispatch` for intentional manual validation. Do not use a manual dispatch to bypass the Windows-only rule or start unrelated platform jobs.
-- When changing source dependencies, update the relevant allowlists based on the actual CMake target/library dependency graph, not convenience.
-- Path filters prevent irrelevant jobs from starting; compatible caches accelerate the jobs that are genuinely required. Do not use cache as a substitute for selecting the correct workflow.
+- **General product build** — `.github/workflows/cmake.yml`: Windows x64 only, using the `github-Windows-Ninja` preset, MSVC, and sccache. It covers shared/source changes except `source/ronaldo/88emu/**`.
+- **88emu focused build** — `.github/workflows/88emu-windows-x64.yml`: Windows x64 only, using its focused CMake configuration and its own Visual Studio build-tree cache. Run it for 88emu and its real shared dependencies, not unrelated synth changes.
+- **Nightly and release workflows** — `.github/workflows/nightly.yml` and `.github/workflows/release.yml`: Windows x64 only by default. Do not add Linux, macOS, Android, or other OS jobs unless a user explicitly requests them or the concrete release/compatibility task requires them.
+- The general, nightly, and release workflows share a compatible Windows x64 Ninja build-cache namespace and the MSVC compiler cache. The 88emu workflow has a distinct build-tree cache because it uses a different generator and target configuration.
+
+### Required trigger-filter rules
+
+- Use explicit `paths:` allowlists for both `push` and `pull_request`; keep the two lists synchronized.
+- Documentation-only edits must not start compiler/build/package jobs. This includes Markdown documentation, `README.md`, `AGENTS.md`, `AI_WORK_POLICY.md`, `CLAUDE.md`, Copilot instructions, and content under `doc/**`, unless a documented generator/build dependency makes a particular file a real build input.
+- Keep the 88emu player guide out of compile triggers. A documentation change to `doc/readme/88emuPlayer.md` alone does not require a binary rebuild.
+- A change to workflow/build configuration files may trigger the workflow it configures so that CI changes are validated. Source changes should trigger only workflows whose products depend on those source paths.
+- Do not use a broad `source/**` allowlist in a product-specific workflow unless the product genuinely depends on every source subtree. List the product's own source plus its shared dependencies explicitly.
+- When adding or moving a source dependency, update the relevant workflow path filters in the same change. Base the filter on the actual CMake target/library dependency graph, not convenience.
+- Keep `workflow_dispatch` for intentional manual validation. A manual dispatch does not override the default Windows-only rule.
+- Path filters prevent irrelevant jobs from starting; compatible CMake and compiler caches shorten the jobs that legitimately run. Do not use caching as a substitute for correct workflow selection.
 
 ## Expected completion report
 
