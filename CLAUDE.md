@@ -256,7 +256,7 @@ The Microwave II/XT and microQ support voice expansion via extra DSP boards; in 
 **GitHub Actions** (`.github/workflows/`) is the authoritative build and release path for AI-assisted work. The routine platform is Windows x64 on the GitHub-hosted `windows-2022` runner:
 
 - `cmake.yml` — shared/product build on Windows x64 with Ninja, MSVC and sccache; uses the shared incremental CMake build cache.
-- `88emu-windows-x64.yml` — focused 88emu Windows x64 build; retains a separate cached Visual Studio build tree.
+- `88emu-windows-x64.yml` — focused 88emu Windows x64 Ninja/MSVC build with sccache and a separate CMake build-tree cache.
 - `nightly.yml` — scheduled/manual Windows x64 nightly build.
 - `release.yml` — manually triggered Windows x64 release package and draft GitHub Release.
 
