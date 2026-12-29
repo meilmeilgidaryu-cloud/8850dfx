@@ -1,16 +1,18 @@
 # AI Agent Instructions
 
-These instructions apply to every AI coding agent working in this repository. Read this file before making changes. Also read `CLAUDE.md` for project architecture, implementation conventions, and subsystem-specific guidance when relevant.
+These instructions apply to every AI coding agent working in this repository. Read `AI_WORK_POLICY.md` and this file before making changes. Also read `CLAUDE.md` for project architecture and subsystem-specific guidance when relevant. `.github/copilot-instructions.md` points Copilot agents to the same binding policy.
 
 ## Non-negotiable development environment
 
-1. **GitHub is the source of truth.** Treat this GitHub repository and its branches, commits, pull requests, and Actions runs as the canonical development workspace. Keep implementation changes in the repository; do not rely on uncommitted files or undocumented state on a user's computer.
-2. **Use GitHub-hosted runners as the default development/build/test hosts.** Build, compile, run automated tests, package, and produce deliverables through GitHub Actions on suitable hosted runners (for example, `windows-2022`, `ubuntu-latest`, or `macos-15`). Choose the runner that matches the target platform and toolchain.
-3. **Do not make the user's PC the development server.** Do not make the user install compilers, SDKs, CMake, Ninja, dependencies, or build scripts just to continue routine development. Do not require the user's PC to clone/build the project as the normal workflow. The user's PC is primarily for final hands-on validation of downloaded binaries: launching the application, testing audio/MIDI devices, checking DAW/plugin-host compatibility, and reporting behavior that cannot be validated in CI.
-4. **Do not assume self-hosted runners exist.** Prefer GitHub-hosted labels such as `windows-2022`. Use a `self-hosted` runner only after verifying that a matching runner is actually configured and online for this repository. A queued job with no configured runner is not a valid build strategy; switch to an available GitHub-hosted runner.
-5. **Use the repository's existing workflows and build configuration first.** Inspect `.github/workflows/`, CMake presets, submodule declarations, and existing scripts before adding a new build path. Avoid duplicating toolchain setup or creating a parallel build system without a concrete need.
-6. **Validate on the runner and report evidence.** Check the exact workflow run, job, step results, logs, and uploaded artifact. Never report a build or package as successful merely because a commit was pushed or a workflow was queued. A downloadable deliverable exists only after the package/staging and artifact-upload steps succeed and the artifact is visible.
-7. **Follow the repository's Git rules.** In particular, follow the commit/approval rules and remote/branch restrictions in `CLAUDE.md`. Do not publish private or unreleased device work to a public upstream remote.
+1. **This repository only.** All implementation, documentation, configuration, branch, commit, CI, and artifact work must remain in `meilmeilgidaryu-cloud/8850dfx`. Do not modify or publish changes to another repository. External repositories may be inspected read-only only when a dependency or upstream reference must be understood.
+2. **GitHub-hosted runners only.** Run builds, compiles, automated tests, packaging, and deliverable production through GitHub Actions on GitHub-hosted runners. Use `windows-2022` by default. Never use a self-hosted runner, even if one appears available; never add a `self-hosted` label and never use `[self-hosted, g1]`.
+3. **Windows-only by default.** Routine build, test, and packaging work targets Windows only. Do not run Linux, macOS, Android, or other non-Windows builds or full cross-platform matrices unless the user explicitly requests them or the change directly requires that platform's validation. When an exception is necessary, document why and run only the smallest relevant non-Windows build on a GitHub-hosted runner.
+4. **Do not make the user's PC the development/build host.** The user's PC is primarily for final hands-on validation of delivered Windows binaries and device/DAW behavior that CI cannot verify.
+5. **Inspect existing workflows and build configuration first.** Reuse the repository's existing CMake configuration, scripts, dependency pins, and cache infrastructure. Do not introduce a parallel build path without a concrete need.
+6. **Validate with evidence.** Check the exact Actions run, job, steps, logs, and artifact. Never report a build or package as successful merely because a commit was pushed or a workflow was queued.
+7. **Follow repository Git rules.** Follow the branch, approval, and remote restrictions in `CLAUDE.md`. Do not publish private or unreleased device work to a public upstream remote.
+
+See `AI_WORK_POLICY.md` for the complete binding rules on repository confinement, runner selection, Windows-only builds, and aggressive cache reuse.
 
 ## Cache-first policy: minimize repeated work everywhere
 
@@ -64,25 +66,17 @@ Before changing code or workflows:
 
 
 
-## Path-filtered CI: run only the builds affected by a change
+## Path-filtered CI: avoid unnecessary work
 
-The repository uses two distinct build workflows. Preserve this split whenever editing CI:
+The binding policy is Windows-only for routine development and validation. Preserve the repository's focused path filters and avoid broad or duplicated builds.
 
-- **General cross-platform CMake matrix** — `.github/workflows/cmake.yml`. Run it for top-level CMake configuration, submodule configuration, shared build/package scripts, or source changes that affect the general product set. Its path allowlist intentionally excludes `source/ronaldo/88emu/**`; that product is validated by its dedicated workflow instead.
-- **88emu focused Windows x64 build** — `.github/workflows/88emu-windows-x64.yml`. Run it for `source/ronaldo/88emu/**`, Roland common/custom-chip code, shared framework/CPU/third-party/CMake code used by 88emu, and top-level build configuration changes. Do not run it for unrelated synth code or documentation-only changes.
-
-### Required trigger-filter rules
-
-- Use explicit `paths:` allowlists for both `push` and `pull_request`; keep the two lists synchronized.
-- Documentation-only edits must not start compiler/build/package jobs. This includes Markdown documentation, `README.md`, `AGENTS.md`, `CLAUDE.md`, and content under `doc/**`, unless a future documented generator/build dependency makes a particular file a real build input.
-- Keep the 88emu player guide out of compile triggers. A documentation change to `doc/readme/88emuPlayer.md` alone does not require a binary rebuild.
-- A change to workflow/build configuration files may trigger the workflow it configures so that CI changes are validated. Source changes should trigger only workflows whose products depend on those source paths.
-- Do not use a broad `source/**` allowlist in a product-specific workflow unless the product genuinely depends on every source subtree. List the product's own source plus its shared dependencies explicitly.
-- When adding or moving a source dependency, update the relevant workflow path filters in the same change. Base the filter on the actual CMake target/library dependency graph, not on convenience.
-- Keep `workflow_dispatch` for intentional manual validation, even when a push/PR path filter does not match.
-- If a change is docs-only, verify that no build workflow was triggered and report that no compile was expected. If a source change is made, verify that the appropriate focused or cross-platform workflow was triggered.
-
-This path filtering complements caching: path filters prevent unnecessary jobs from starting; compatible caches shorten the jobs that legitimately run. Do not use caching as a substitute for correct workflow selection.
+- **General product build** — `.github/workflows/cmake.yml`: routine source/build validation must use the Windows GitHub-hosted runner only. A change to unrelated source must not cause additional product/platform builds beyond the affected target scope.
+- **88emu focused build** — `.github/workflows/88emu-windows-x64.yml`: keep this as the focused Windows x64 validation path for 88emu and its real shared dependencies. Do not run it for unrelated synth code or documentation-only changes.
+- **Nightly and release workflows**: do not initiate non-Windows jobs as routine development checks. Non-Windows release/compatibility jobs are permitted only when the release request or task explicitly needs those deliverables or validation.
+- Keep explicit `paths:` allowlists synchronized for `push` and `pull_request`. Documentation-only edits (including Markdown, `README.md`, `AGENTS.md`, `AI_WORK_POLICY.md`, `CLAUDE.md`, Copilot instructions, and `doc/**`) must not start compile/package jobs unless a documented generator makes a particular file a real build input.
+- Keep `workflow_dispatch` for intentional manual validation. Do not use a manual dispatch to bypass the Windows-only rule or start unrelated platform jobs.
+- When changing source dependencies, update the relevant allowlists based on the actual CMake target/library dependency graph, not convenience.
+- Path filters prevent irrelevant jobs from starting; compatible caches accelerate the jobs that are genuinely required. Do not use cache as a substitute for selecting the correct workflow.
 
 ## Expected completion report
 
