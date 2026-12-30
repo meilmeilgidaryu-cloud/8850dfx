@@ -3,7 +3,7 @@
 - Upstream: https://github.com/fxsound2/fxsound-app
 - Pinned source revision: `7d854a228120aaa425f40215816bd79309d27cf9`
 - DSP upstream directory: `dsp/`
-- Utility dependencies included from the same pinned upstream revision: `audiopassthru/src/SLOUT/Slout.cpp` and `audiopassthru/src/pstr/pstr.cpp`. The virtual audio driver itself is not included.
+- Utility dependencies included from the same pinned upstream revision: `audiopassthru/src/SLOUT/Slout.cpp` and `audiopassthru/src/pstr/pstr.cpp`. The embedded build has a minimal `fileOpen`/`fileOpen_Wide` adapter in `ptutil/FILE/FileOpen.cpp`; it avoids importing the desktop file-management and virtual audio driver modules.
 - License: GNU Affero General Public License v3.0 (see [LICENSE](LICENSE)).
 - Copyright and contributor notices in upstream source files are retained.
 
