@@ -107,6 +107,7 @@ target_link_libraries(88emuplayer PRIVATE
 	juceRmlUi
 	juceUiLib
 	jucePluginData
+	jucePluginEditorLib
 	juce_plugin_modules
 )
 target_compile_definitions(88emuplayer PUBLIC JUCE_GLOBAL_MODULE_SETTINGS_INCLUDED=1)

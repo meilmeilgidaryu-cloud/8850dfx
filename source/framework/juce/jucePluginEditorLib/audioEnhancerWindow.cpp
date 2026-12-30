@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <utility>
 
 namespace jucePluginEditorLib
 {
@@ -20,8 +21,8 @@ namespace jucePluginEditorLib
 		class EnhancerContent final : public juce::Component, private juce::Timer
 		{
 		public:
-			explicit EnhancerContent(pluginLib::AudioEnhancer& _enhancer)
-				: m_enhancer(_enhancer)
+			explicit EnhancerContent(pluginLib::AudioEnhancer& _enhancer, std::function<void()> _stateChanged)
+				: m_enhancer(_enhancer), m_stateChanged(std::move(_stateChanged))
 			{
 				setOpaque(true);
 				m_title.setText("OUTPUT AUDIO ENHANCER", juce::dontSendNotification);
@@ -36,18 +37,18 @@ namespace jucePluginEditorLib
 
 				m_power.setButtonText("Enable enhancer");
 				m_power.setToggleState(m_enhancer.isEnabled(), juce::dontSendNotification);
-				m_power.onClick = [this] { m_enhancer.setEnabled(m_power.getToggleState()); };
+				m_power.onClick = [this] { m_enhancer.setEnabled(m_power.getToggleState()); notifyStateChanged(); };
 				addAndMakeVisible(m_power);
 
 				m_eqEnabled.setButtonText("Graphic EQ");
 				m_eqEnabled.setToggleState(m_enhancer.isEqEnabled(), juce::dontSendNotification);
-				m_eqEnabled.onClick = [this] { m_enhancer.setEqEnabled(m_eqEnabled.getToggleState()); };
+				m_eqEnabled.onClick = [this] { m_enhancer.setEqEnabled(m_eqEnabled.getToggleState()); notifyStateChanged(); };
 				addAndMakeVisible(m_eqEnabled);
 
 				configureSlider(m_masterGain, "Master gain", -12.0, 12.0, m_enhancer.getMasterGainDb(), " dB");
 				m_masterGain.setSliderStyle(juce::Slider::LinearHorizontal);
 				m_masterGain.setTextBoxStyle(juce::Slider::TextBoxRight, false, 72, 24);
-				m_masterGain.onValueChange = [this] { m_enhancer.setMasterGainDb(static_cast<float>(m_masterGain.getValue())); };
+				m_masterGain.onValueChange = [this] { m_enhancer.setMasterGainDb(static_cast<float>(m_masterGain.getValue())); notifyStateChanged(); };
 				addAndMakeVisible(m_masterGain);
 
 				static constexpr std::array<const char*, pluginLib::AudioEnhancer::kEffectCount> effectNames{
@@ -63,6 +64,7 @@ namespace jucePluginEditorLib
 					{
 						m_enhancer.setEffectValue(static_cast<pluginLib::AudioEnhancer::Effect>(i),
 							static_cast<float>(m_effects[i].getValue()));
+						notifyStateChanged();
 					};
 					addAndMakeVisible(m_effects[i]);
 					m_effectLabels[i].setText(effectNames[i], juce::dontSendNotification);
@@ -91,7 +93,7 @@ namespace jucePluginEditorLib
 
 				m_footer.setText(m_eqCount == 0
 					? "The DSP engine will initialise when the host starts audio."
-					: "FxSound DfxDsp  •  All processing is local to this plug-in instance  •  AGPL-3.0",
+					: "FxSound DfxDsp  •  All processing is local to this audio instance  •  AGPL-3.0",
 					juce::dontSendNotification);
 				m_footer.setFont(juce::Font(10.5f));
 				m_footer.setColour(juce::Label::textColourId, juce::Colour(0xff8793a4));
@@ -159,6 +161,12 @@ namespace jucePluginEditorLib
 				refreshEqControls();
 			}
 
+			void notifyStateChanged()
+			{
+				if (m_stateChanged)
+					m_stateChanged();
+			}
+
 			void refreshEqControls()
 			{
 				const auto availableBands = std::min(m_enhancer.getEqBandCount(), m_eqSliders.size());
@@ -174,7 +182,7 @@ namespace jucePluginEditorLib
 					slider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 52, 18);
 					slider.setColour(juce::Slider::trackColourId, juce::Colour(0xff55b7a6));
 					slider.setColour(juce::Slider::thumbColourId, juce::Colour(0xffe6edf6));
-					slider.onValueChange = [this, i] { m_enhancer.setEqBandGain(i, static_cast<float>(m_eqSliders[i].getValue())); };
+					slider.onValueChange = [this, i] { m_enhancer.setEqBandGain(i, static_cast<float>(m_eqSliders[i].getValue())); notifyStateChanged(); };
 					addAndMakeVisible(slider);
 
 					m_eqLabels[i].setText(formatFrequency(m_enhancer.getEqBandFrequency(i)), juce::dontSendNotification);
@@ -185,7 +193,7 @@ namespace jucePluginEditorLib
 				}
 
 				m_eqCount = availableBands;
-				m_footer.setText("FxSound DfxDsp  •  All processing is local to this plug-in instance  •  AGPL-3.0",
+				m_footer.setText("FxSound DfxDsp  •  All processing is local to this audio instance  •  AGPL-3.0",
 					juce::dontSendNotification);
 				resized();
 				repaint();
@@ -206,6 +214,7 @@ namespace jucePluginEditorLib
 			}
 
 			pluginLib::AudioEnhancer& m_enhancer;
+			std::function<void()> m_stateChanged;
 			juce::Label m_title;
 			juce::Label m_subtitle;
 			juce::ToggleButton m_power;
@@ -222,13 +231,13 @@ namespace jucePluginEditorLib
 		};
 	}
 
-	AudioEnhancerWindow::AudioEnhancerWindow(pluginLib::AudioEnhancer& enhancer)
+	AudioEnhancerWindow::AudioEnhancerWindow(pluginLib::AudioEnhancer& enhancer, std::function<void()> stateChanged)
 		: juce::DocumentWindow("Output Audio Enhancer", juce::Colour(0xff141a23),
 			juce::DocumentWindow::allButtons, true)
 	{
 		setUsingNativeTitleBar(true);
 		setResizable(true, true);
-		setContentOwned(new EnhancerContent(enhancer), true);
+		setContentOwned(new EnhancerContent(enhancer, std::move(stateChanged)), true);
 		centreWithSize(1120, 690);
 		setVisible(true);
 		toFront(true);

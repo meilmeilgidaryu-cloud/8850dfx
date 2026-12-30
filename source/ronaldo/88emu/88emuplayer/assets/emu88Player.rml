@@ -25,6 +25,7 @@
 		<div id="powerOffDisplay2" class="lcdSecond powerOffPanel"/>
 		<knob id="outputVolume" class="volumeKnob"/>
 		<button id="btDeviceSelect" class="hit deviceSelect" title="Select device"/>
+		<button id="btAudioEnhancer" class="audioEnhancerButton" title="Open FxSound output audio enhancer">AUDIO FX</button>
 
 		<!-- Exact bounds from the supplied SVG. The panel PNG contains the button
 		     recesses; these transparent SVGs provide the actual button faces. -->

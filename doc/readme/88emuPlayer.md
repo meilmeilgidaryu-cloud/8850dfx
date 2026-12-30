@@ -141,6 +141,10 @@ Additional supported layouts:
 - The SK-88Pro's program EPROM (1.01) holds only part of its firmware: the tone and drum-set data are in a mask ROM that has not been dumped. The SC-88Pro 1.02 control ROM carries the same data at the same addresses and is used in its place, so the SK-88Pro needs both. The SC-GS image below does not stand in for it.
 - SC-88Pro also accepts a second recognized control ROM from an SC-GS board, which identifies itself as "SC-GS A '96" rather than by a version number. If both it and the 1.02 firmware are found, 1.02 is used unless the SC-GS image is the one named `sc88pro_control.bin`.
 
+## Output Audio Enhancer (Windows)
+
+The standalone player's **AUDIO FX** button opens a separate FxSound output-processing window. The same window is available from the main context menu as **Output Audio Enhancer...**. Enable the enhancer to process the player's final stereo output; the 31-band graphic EQ, master gain, Fidelity, Ambience, Surround, Dynamic Boost and Bass Boost controls are saved in the player's settings. The enhancer is bypassed by default and can be switched off at any time. The output limiter remains after the enhancer to protect the final signal.
+
 ## Playlist and MIDI playback
 
 Use **Add** to choose multiple files, or drop files onto the playlist. Click an entry to start it, drag rows to reorder them, and use **X** to remove an entry. Right-click the playlist for **Clear Playlist**. Play/Pause controls the current song; Stop silences it and returns to its start.

@@ -19,6 +19,7 @@
 #include <vector>
 
 namespace Rml { class Element; class Event; }
+namespace jucePluginEditorLib { class AudioEnhancerWindow; }
 namespace juceRmlUi { class Menu; class RmlComponent; }
 
 namespace emu88Player
@@ -119,6 +120,7 @@ namespace emu88Player
 		void updateDeviceSkin(emu88Lib::DeviceModel _model);
 		void runContextMenu(const Rml::Element* _parent, float _x, float _y);
 		void showAudioSettings();
+		void showAudioEnhancer();
 		void showMidiSettings();
 		void setGuiScale(int _percent);
 		void adoptStandaloneSettings();
@@ -164,6 +166,7 @@ namespace emu88Player
 		std::unique_ptr<KeyboardWindow> m_keyboardWindow;
 		std::unique_ptr<RomRequirementsWindow> m_romWindow;
 		std::unique_ptr<PartEditorWindow> m_partEditorWindow;
+		std::unique_ptr<jucePluginEditorLib::AudioEnhancerWindow> m_audioEnhancerWindow;
 		std::unique_ptr<HardwareLcd> m_lcd;
 		// The skin's second display element, which only the CM-64 shows (its LA half's service
 		// screen); null when the skin has no such element.

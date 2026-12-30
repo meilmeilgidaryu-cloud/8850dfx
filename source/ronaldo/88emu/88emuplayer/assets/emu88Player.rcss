@@ -305,3 +305,10 @@ body { position: relative; left: 0dp; top: 0dp; width: 612dp; height: 187dp; bac
 /* Standby: the board runs on, but its firmware has cut the display supply, backlight and all. */
 .lcdUnlit { display: none; }
 .lcdUnpowered .lcdUnlit { display: block; }
+
+/* The FxSound output enhancer is a player control, not part of the emulated panel. */
+.audioEnhancerButton { position: absolute; left: 18dp; top: 128dp; width: 78dp; height: 20dp;
+	background-color: #263542; border: 1dp solid #55b7a6; border-radius: 3dp;
+	color: #e9f0f7; font-family: Roboto; font-size: 7dp; font-weight: bold; text-align: center; cursor: pointer; }
+.audioEnhancerButton:hover { background-color: #354a5a; box-shadow: 0dp 0dp 2dp #55b7a6; }
+.audioEnhancerButton:active { background-color: #17232c; }

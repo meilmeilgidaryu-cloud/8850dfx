@@ -10,6 +10,7 @@
 #include "juceRmlUi/rmlHelper.h"
 #include "juceUiLib/messageBox.h"
 #include "juceUiLib/legalDisclaimer.h"
+#include "jucePluginEditorLib/audioEnhancerWindow.h"
 #include "RmlUi/Core/Context.h"
 
 #include <algorithm>
@@ -71,6 +72,7 @@ namespace emu88Player
 		m_mv30Footswitch = false;
 		sendButtons();
 		m_settingsRoot = nullptr;
+		m_audioEnhancerWindow.reset();
 		m_settingsWindow.reset();
 		m_partEditorWindow.reset();
 		destroyRmlUi();
@@ -346,6 +348,19 @@ namespace emu88Player
 		m_rml->enqueueUpdate();
 	}
 
+	void Editor::showAudioEnhancer()
+	{
+		if (m_offline || !pluginLib::AudioEnhancer::isSupported())
+			return;
+
+		if (!m_audioEnhancerWindow)
+			m_audioEnhancerWindow = std::make_unique<jucePluginEditorLib::AudioEnhancerWindow>(
+				m_processor.getAudioEnhancer(), [this] { m_processor.saveAudioEnhancerState(); });
+
+		m_audioEnhancerWindow->setVisible(true);
+		m_audioEnhancerWindow->toFront(true);
+	}
+
 	void Editor::showStandaloneOptionsMenu()
 	{
 		if(!m_rml)
@@ -428,6 +443,16 @@ namespace emu88Player
 					editor->showSettings(true);
 			});
 		});
+		if (!m_offline && pluginLib::AudioEnhancer::isSupported())
+			m_contextMenu->addEntry("Output Audio Enhancer...", [this]
+			{
+				const juce::WeakReference<Editor> safeThis(this);
+				juce::MessageManager::callAsync([safeThis]
+				{
+					if (auto* editor = safeThis.get())
+						editor->showAudioEnhancer();
+				});
+			});
 		m_contextMenu->addEntry("Audio Settings...", [this]
 		{
 			const juce::WeakReference<Editor> safeThis(this);

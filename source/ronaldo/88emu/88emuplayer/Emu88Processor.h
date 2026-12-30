@@ -1,6 +1,7 @@
 #pragma once
 
 #include "synthLib/stereoPeakLimiter.h"
+#include "jucePluginLib/audioEnhancer.h"
 
 #include "jucePlayerLib/midiPlayer.h"
 #include "jucePlayerLib/audioRouting.h"
@@ -83,6 +84,8 @@ namespace emu88Player
 		void setOutputGain(float _gain);
 		bool outputLimiterEnabled() const { return m_limiterEnabled.load(); }
 		void setOutputLimiterEnabled(bool enabled);
+		pluginLib::AudioEnhancer& getAudioEnhancer() noexcept { return m_audioEnhancer; }
+		void saveAudioEnhancerState();
 		synthLib::Resampler::Mode resamplerMode() const;
 		void setResamplerMode(synthLib::Resampler::Mode _mode);
 		emu88Lib::AnalogOutputMode analogOutputMode() const { return m_analogOutputMode; }
@@ -237,6 +240,7 @@ namespace emu88Player
 		std::atomic<float> m_outputGain{kUnityOutputGain};
 		std::atomic<bool> m_limiterEnabled{true};
 		synthLib::StereoPeakLimiter m_outputLimiter;
+		pluginLib::AudioEnhancer m_audioEnhancer;
 		std::atomic<int> m_resamplerMode{static_cast<int>(synthLib::Resampler::Mode::MameHq)};
 		emu88Lib::AnalogOutputMode m_analogOutputMode = emu88Lib::AnalogOutputMode::Off;
 		std::atomic<bool> m_portMidiEnabled{true};

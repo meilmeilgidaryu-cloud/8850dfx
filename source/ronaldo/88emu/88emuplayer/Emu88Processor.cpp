@@ -146,6 +146,22 @@ namespace emu88Player
 		m_outputGain.store(std::clamp(gain, kMinimumOutputGain, kMaximumOutputGain),
 		                   std::memory_order_relaxed);
 
+		pluginLib::AudioEnhancer::State enhancerState;
+		enhancerState.enabled = m_config->getBoolValue("fxEnhancerEnabled", false);
+		enhancerState.eqEnabled = m_config->getBoolValue("fxEnhancerEqEnabled", true);
+		enhancerState.masterGainDb = static_cast<float>(m_config->getDoubleValue("fxEnhancerMasterGainDb", 0.0));
+		for (size_t i = 0; i < pluginLib::AudioEnhancer::kEffectCount; ++i)
+		{
+			const auto key = juce::String("fxEnhancerEffect") + juce::String(static_cast<int>(i));
+			enhancerState.effects[i] = static_cast<float>(m_config->getDoubleValue(key, 0.0));
+		}
+		for (size_t i = 0; i < pluginLib::AudioEnhancer::kEqBandCount; ++i)
+		{
+			const auto key = juce::String("fxEnhancerEqBand") + juce::String(static_cast<int>(i));
+			enhancerState.eqBands[i] = static_cast<float>(m_config->getDoubleValue(key, 0.0));
+		}
+		m_audioEnhancer.setState(enhancerState);
+
 		// Start the bridge only on backends that provide virtual endpoints.
 		const auto portMidiEnabled = jucePlayer::PortMidiBridge::virtualPortsSupported() &&
 			m_config->getBoolValue("portMidiEnabled", true);
@@ -524,6 +540,7 @@ namespace emu88Player
 	void Processor::prepareToPlay(const double _sampleRate, const int _maximumBlockSize)
 	{
 		m_outputLimiter.prepare(_sampleRate);
+		m_audioEnhancer.prepare(_sampleRate, std::max(1, _maximumBlockSize));
 		for(auto& collector : m_liveMidi)
 			collector.reset(_sampleRate);
 		if(!m_engine)
@@ -547,6 +564,24 @@ namespace emu88Player
 		// The knob emits a change per pixel of a drag. PropertiesFile coalesces
 		// these on its own save timer, so this must not saveIfNeeded() itself.
 		m_config->setValue(g_outputGainKey, gain);
+	}
+
+	void Processor::saveAudioEnhancerState()
+	{
+		const auto state = m_audioEnhancer.getState();
+		m_config->setValue("fxEnhancerEnabled", state.enabled);
+		m_config->setValue("fxEnhancerEqEnabled", state.eqEnabled);
+		m_config->setValue("fxEnhancerMasterGainDb", static_cast<double>(state.masterGainDb));
+		for (size_t i = 0; i < pluginLib::AudioEnhancer::kEffectCount; ++i)
+		{
+			const auto key = juce::String("fxEnhancerEffect") + juce::String(static_cast<int>(i));
+			m_config->setValue(key, static_cast<double>(state.effects[i]));
+		}
+		for (size_t i = 0; i < pluginLib::AudioEnhancer::kEqBandCount; ++i)
+		{
+			const auto key = juce::String("fxEnhancerEqBand") + juce::String(static_cast<int>(i));
+			m_config->setValue(key, static_cast<double>(state.eqBands[i]));
+		}
 	}
 
 	synthLib::Resampler::Mode Processor::resamplerMode() const
@@ -693,6 +728,7 @@ namespace emu88Player
 		if(m_engine->hasPendingDeviceSamplerate())
 			triggerAsyncUpdate();
 		_buffer.applyGain(outputGain());
+		m_audioEnhancer.process(_buffer, _buffer.getNumChannels(), _buffer.getNumSamples());
 		m_outputLimiter.process(_buffer.getWritePointer(0), _buffer.getWritePointer(1),
 			static_cast<size_t>(_buffer.getNumSamples()), m_limiterEnabled.load());
 		recordBlock(_buffer);

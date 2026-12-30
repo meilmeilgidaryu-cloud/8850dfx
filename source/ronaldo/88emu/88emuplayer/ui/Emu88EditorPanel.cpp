@@ -69,6 +69,21 @@ namespace emu88Player
 		if(auto* device = document->GetElementById("btDeviceSelect"))
 			juceRmlUi::EventListener::Add(device, Rml::EventId::Click,
 				[this](Rml::Event& _event) { openDeviceMenu(_event); });
+		if (auto* enhancer = document->GetElementById("btAudioEnhancer"))
+		{
+			const bool available = !m_offline && pluginLib::AudioEnhancer::isSupported();
+			enhancer->SetClass("hidden", !available);
+			if (available)
+				juceRmlUi::EventListener::Add(enhancer, Rml::EventId::Click, [this](Rml::Event&)
+				{
+					const juce::WeakReference<Editor> safeThis(this);
+					juce::MessageManager::callAsync([safeThis]
+					{
+						if (auto* editor = safeThis.get())
+							editor->showAudioEnhancer();
+					});
+				});
+		}
 		refreshPlaylist();
 		updatePlayerVisuals(m_processor.midiPlayer().status());
 
