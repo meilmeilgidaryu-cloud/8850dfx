@@ -28,6 +28,8 @@
 /* File.cpp */
 FILE PT_DECLSPEC *fileOpen(char *, char *, CSlout *);
 FILE PT_DECLSPEC *fileOpen_Wide(wchar_t *, const wchar_t *, CSlout *);
+int PT_DECLSPEC fileExist(char *, int *);
+int PT_DECLSPEC fileExist_Wide(wchar_t *, int *);
 
 
 /* FileRm.cpp */
