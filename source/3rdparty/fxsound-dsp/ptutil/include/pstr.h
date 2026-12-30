@@ -41,6 +41,17 @@
 int PT_DECLSPEC pstrCalcLocationOfCharInStr(char *, char, int *, int *);
 int PT_DECLSPEC pstrCalcLocationOfCharInStr_Wide(wchar_t *, wchar_t, int *, int *);
 int PT_DECLSPEC pstrCalcLocationOfStrInStr_Wide(wchar_t *, wchar_t *, int, int *, int *);
+
+// Const-correct adapter for read-only search strings; preserves the legacy ABI.
+inline int pstrCalcLocationOfStrInStr_Wide(wchar_t *text, const wchar_t *search,
+	int start, int *location, int *found)
+{
+	wchar_t mutableSearch[128]{};
+	if (search != nullptr)
+		std::wcsncpy(mutableSearch, search, 127);
+	mutableSearch[127] = L'\0';
+	return pstrCalcLocationOfStrInStr_Wide(text, mutableSearch, start, location, found);
+}
 int PT_DECLSPEC pstrConstructSubstring(char *, int, char, int, char *, int *);
 int PT_DECLSPEC pstrConstructSubstring_Wide(wchar_t *, int, wchar_t, int, wchar_t *, int *);
 int PT_DECLSPEC pstrToUpper(char *, char *);
@@ -78,7 +89,12 @@ int PT_DECLSPEC pstrCheckEndsWithMatch(char *, char *, int *);
 int PT_DECLSPEC pstrCheckEndsWithMatch_Wide(wchar_t *, wchar_t *, int *);
 int PT_DECLSPEC pstrReallocAndAppendString(char **, char *);
 int PT_DECLSPEC pstrReallocAndAppendString_Wide(wchar_t **, wchar_t *);
-int PT_DECLSPEC pstrSplitIntoWords_Wide(wchar_t *, wchar_t ***, int *, int, wchar_t white_space[] = L" \t\n");
+int PT_DECLSPEC pstrSplitIntoWords_Wide(wchar_t *, wchar_t ***, int *, int, wchar_t *);
+inline int pstrSplitIntoWords_Wide(wchar_t *text, wchar_t ***words, int *word_count, int max_words)
+{
+    wchar_t defaultWhiteSpace[] = L" \\t\\n";
+    return pstrSplitIntoWords_Wide(text, words, word_count, max_words, defaultWhiteSpace);
+}
 int PT_DECLSPEC pstrGetLastError_Wide(wchar_t *, int);
 int PT_DECLSPEC pstrRemoveIndexBasedSubset_WithAllocation(wchar_t *, int, int, wchar_t **, int *);
 int PT_DECLSPEC pstrInsertIndexBasedSubset_WithAllocation(wchar_t * , int, wchar_t *, wchar_t ** , int *);
