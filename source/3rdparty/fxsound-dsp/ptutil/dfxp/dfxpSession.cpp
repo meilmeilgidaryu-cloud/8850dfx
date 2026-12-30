@@ -72,7 +72,7 @@ int dfxp_SessionWriteIntegerValue(PT_HANDLE *hp_dfxp, const wchar_t *wcp_key_nam
 	entry.type = 0;
 	entry.valid = IS_TRUE;
 	return(OKAY);
-#endif
+#else
 
 /*
 	if (cast_handle->trace.mode)
@@ -107,6 +107,7 @@ int dfxp_SessionWriteIntegerValue(PT_HANDLE *hp_dfxp, const wchar_t *wcp_key_nam
 	   (cast_handle->slout1)->Message_Wide(FIRST_LINE, L"dfxp_SessionWriteIntegerValue: Success");
 */
 	return(OKAY);
+#endif
 }
 
 /*
@@ -145,7 +146,7 @@ int dfxp_SessionReadIntegerValue(PT_HANDLE *hp_dfxp, const wchar_t *wcp_key_name
 	}
 	*ip_value = i_default_value;
 	return(OKAY);
-#endif
+#else
 
 
 	if (wcp_key_name == NULL)
@@ -187,6 +188,7 @@ int dfxp_SessionReadIntegerValue(PT_HANDLE *hp_dfxp, const wchar_t *wcp_key_name
 		*ip_value = _wtoi(wcp_key_value);
 
 	return(OKAY);		                        
+#endif
 }
 
 /*
@@ -229,7 +231,7 @@ int dfxp_SessionWriteRealValue(PT_HANDLE *hp_dfxp, const wchar_t *wcp_key_name, 
 	entry.type = 1;
 	entry.valid = IS_TRUE;
 	return(OKAY);
-#endif
+#else
 
 
 	if (cast_handle->vendor_code == 0)
@@ -249,6 +251,7 @@ int dfxp_SessionWriteRealValue(PT_HANDLE *hp_dfxp, const wchar_t *wcp_key_name, 
 	   return(NOT_OKAY);
 
 	return(OKAY);
+#endif
 }
 
 /*
@@ -286,7 +289,7 @@ int dfxp_SessionReadRealValue(PT_HANDLE *hp_dfxp, const wchar_t *wcp_key_name, r
 	}
 	*rp_value = r_default_value;
 	return(OKAY);
-#endif
+#else
 
 
 	if (wcp_key_name == NULL)
@@ -326,6 +329,7 @@ int dfxp_SessionReadRealValue(PT_HANDLE *hp_dfxp, const wchar_t *wcp_key_name, r
 		*rp_value = (realtype)_wtof(wcp_key_value);
 
 	return(OKAY);		                        
+#endif
 }
 
 
