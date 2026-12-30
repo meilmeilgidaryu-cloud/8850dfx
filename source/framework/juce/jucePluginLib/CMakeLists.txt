@@ -7,6 +7,7 @@ file(TOUCH_NOCREATE ${CMAKE_CURRENT_LIST_DIR}/version.h.in)
 file(TOUCH_NOCREATE ${CMAKE_CURRENT_LIST_DIR}/versionDateTime.h.in)
 
 set(SOURCES
+	audioEnhancer.cpp audioEnhancer.h
 	audioLevels.cpp audioLevels.h
 	bypassBuffer.cpp bypassBuffer.h
 	createVersionDateTime.cmake
@@ -71,6 +72,9 @@ source_group("source\\patchdb" FILES ${SOURCES_PATCHDB})
 source_group("source\\patchmanager" FILES ${SOURCES_PATCHMANAGER})
 
 target_link_libraries(jucePluginLib PUBLIC juceUiLib synthLib bridgeClient)
+if(WIN32)
+	target_link_libraries(jucePluginLib PRIVATE fxsoundDsp)
+endif()
 target_compile_definitions(jucePluginLib PRIVATE JUCE_GLOBAL_MODULE_SETTINGS_INCLUDED=1)
 set_property(TARGET jucePluginLib PROPERTY FOLDER "Gearmulator")
 

@@ -1,0 +1,236 @@
+# FxSound DfxDsp — embedded Windows audio-processing engine.
+# The source is kept in-tree and locally adapted for real-time plug-in use.
+# Upstream is AGPL-3.0; see LICENSE and UPSTREAM.md.
+
+set(FXSOUND_DSP_SOURCES
+	DfxDsp.cpp
+	DfxDspEq.cpp
+	DfxDspPreset.cpp
+	DfxDspPrivate.cpp
+	DfxDspRegistry.cpp
+	ptComSftDfx/Comsftwr.c
+	ptComSftDfx/ComsftwrCPP.cpp
+	ptechDsp/Aural/Aural032/Auralp32.c
+	ptechDsp/Aural/Aural0/Auralp.c
+	ptechDsp/Dly32/Dly832/dly8p32.c
+	ptechDsp/Dly8/Dly8p.c
+	ptechDsp/Lex/Lex16/Lex16.c
+	ptechDsp/Lex/Lex32/Lex32.c
+	ptechDsp/Maximizer/Maxi16/Maxi16.c
+	ptechDsp/Maximizer/Maxi32/Maxi32.c
+	ptechDsp/Peq/Peq832/peq8p32.c
+	ptechDsp/Peq/Peq8/peq8p.c
+	ptechDsp/wide/Wide16/Wide16.c
+	ptechDsp/wide/Wide32/Wide32.c
+	ptutil/COM/Com.cpp
+	ptutil/COM/Comeprom.cpp
+	ptutil/COM/Comget.cpp
+	ptutil/COM/ComMem.cpp
+	ptutil/COM/Compass.cpp
+	ptutil/COM/Comread.cpp
+	ptutil/COM/Comwave.cpp
+	ptutil/COM/Comwrite.cpp
+	ptutil/dfxp/dfxpComm.cpp
+	ptutil/dfxp/dfxpEq.cpp
+	ptutil/dfxp/dfxpGet.cpp
+	ptutil/dfxp/dfxpInit.cpp
+	ptutil/dfxp/dfxpProcess.cpp
+	ptutil/dfxp/dfxpProcessClear.cpp
+	ptutil/dfxp/dfxpProcessInt.cpp
+	ptutil/dfxp/dfxpProcessReal.cpp
+	ptutil/dfxp/dfxpQnt.cpp
+	ptutil/dfxp/dfxpQuit.cpp
+	ptutil/dfxp/dfxpRegistryStandard.cpp
+	ptutil/dfxp/dfxpSession.cpp
+	ptutil/dfxp/dfxpSet.cpp
+	ptutil/dfxp/dfxpSpectrum.cpp
+	ptutil/dfxp/dfxpUniversal.cpp
+	ptutil/dfxSharedUtil/dfxSharedUtil.cpp
+	ptutil/DspUtil/BinauralSync/BinauralSynGet.cpp
+	ptutil/DspUtil/BinauralSync/BinauralSynInit.cpp
+	ptutil/DspUtil/BinauralSync/BinauralSynProcess.cpp
+	ptutil/DspUtil/BinauralSync/BinauralSynSet.cpp
+	ptutil/DspUtil/GraphicEq/GraphicEqGet.cpp
+	ptutil/DspUtil/GraphicEq/GraphicEqInit.cpp
+	ptutil/DspUtil/GraphicEq/GraphicEqInitBands.cpp
+	ptutil/DspUtil/GraphicEq/GraphicEqInitSections.cpp
+	ptutil/DspUtil/GraphicEq/GraphicEqProcess.cpp
+	ptutil/DspUtil/GraphicEq/GraphicEqSet.cpp
+	ptutil/DspUtil/spectrum/spectrumGet.cpp
+	ptutil/DspUtil/spectrum/spectrumInit.cpp
+	ptutil/DspUtil/spectrum/spectrumMessageValues.cpp
+	ptutil/DspUtil/spectrum/spectrumProcess.cpp
+	ptutil/DspUtil/spectrum/spectrumReset.cpp
+	ptutil/DspUtil/spectrum/spectrumSet.cpp
+	ptutil/DspUtil/SurroundSyn/SurroundSynInit.cpp
+	ptutil/DspUtil/SurroundSyn/SurroundSynProcess.cpp
+	ptutil/Filt/Fil12But.cpp
+	ptutil/Filt/FiltbiqdSos.cpp
+	ptutil/Filt/FiltCalcBiqd.cpp
+	ptutil/Filt/FiltCalcFilterResponse.cpp
+	ptutil/Filt/Filtpoly.cpp
+	ptutil/Filt/FiltRun.cpp
+	ptutil/PRELST/Prelst.cpp
+	ptutil/PWAV/Pwav.cpp
+	ptutil/PWAV/PwavConvert.cpp
+	ptutil/PWAV/PwavIO.cpp
+	ptutil/PWAV/PwavUtil.cpp
+	ptutil/Qnt/Qnt.cpp
+	ptutil/Qnt/Qnt2But.cpp
+	ptutil/Qnt/QntitoBoostCut.cpp
+	ptutil/Qnt/Qntitol.cpp
+	ptutil/Qnt/Qntitor.cpp
+	ptutil/Qnt/Qntitor2.cpp
+	ptutil/Qnt/Qntrtoi.cpp
+	ptutil/Qnt/Qntrtol.cpp
+	ptutil/Qnt/Qntrtor.cpp
+	ptutil/realSample/realSampleForceLegalValues.cpp
+	ptutil/SOS/Sos.cpp
+	ptutil/SOS/SosGet.cpp
+	ptutil/SOS/SosProcess.cpp
+	ptutil/SOS/SosSet.cpp
+	ptutil/VALS/Vals.cpp
+	ptutil/VALS/Valscfg.cpp
+	ptutil/VALS/Valsfile.cpp
+	ptutil/VALS/Valsget.cpp
+	ptutil/VALS/Valsset.cpp
+	ptutil/VALS/Valswarp.cpp
+)
+
+set(FXSOUND_DSP_HEADERS
+	include/DfxDsp.h
+	ptComSftDfx/u_comSftwr.h
+	ptechDsp/Aural/Aural0/Aur_num.h
+	ptechDsp/Aural/Aural032/Aur_num.h
+	ptechDsp/Dly32/Dly832/dly_num.h
+	ptechDsp/Dly8/dly_num.h
+	ptechDsp/Lex/Lex16/Lex_num.h
+	ptechDsp/Lex/Lex32/Lex_num.h
+	ptechDsp/Maximizer/Maxi16/Maxi_num.h
+	ptechDsp/Maximizer/Maxi32/Maxi_num.h
+	ptechDsp/Peq/Peq8/peq_num.h
+	ptechDsp/Peq/Peq832/peq_num.h
+	ptechDsp/Play/Play16/play_num.h
+	ptechDsp/Play/Play32/play_num.h
+	ptechDsp/wide/Wide16/Wide_num.h
+	ptechDsp/wide/Wide32/Wide_num.h
+	ptutil/COM/u_com.h
+	ptutil/DspUtil/BinauralSync/IRC_1057_R_R0195_T015_P000TrimComp2DC.h
+	ptutil/DspUtil/BinauralSync/IRC_1057_R_R0195_T015_P015TrimComp2DC.h
+	ptutil/DspUtil/BinauralSync/IRC_1057_R_R0195_T015_P015TrimComp2DC_48.h
+	ptutil/DspUtil/BinauralSync/IRC_1057_R_R0195_T030_P015TrimComp2DC.h
+	ptutil/DspUtil/BinauralSync/IRC_1057_R_R0195_T090_P000TrimComp2.h
+	ptutil/DspUtil/BinauralSync/IRC_1057_R_R0195_T090_P000TrimComp2_48.h
+	ptutil/DspUtil/BinauralSync/IRC_1057_R_R0195_T165_P000TrimComp2.h
+	ptutil/DspUtil/BinauralSync/IRC_1057_R_R0195_T165_P000TrimComp2_48.h
+	ptutil/DspUtil/BinauralSync/u_BinauralSyn.h
+	ptutil/DspUtil/GraphicEq/u_GraphicEq.h
+	ptutil/DspUtil/SurroundSyn/u_SurroundSyn.h
+	ptutil/DspUtil/spectrum/u_spectrum.h
+	ptutil/PRELST/U_prelst.h
+	ptutil/PWAV/U_pwav.h
+	ptutil/Qnt/u_qnt.h
+	ptutil/SOS/u_sos.h
+	ptutil/VALS/U_vals.h
+	ptutil/dfxSharedUtil/u_dfxSharedUtil.h
+	ptutil/dfxp/u_dfxp.h
+	ptutil/include/BinauralSyn.h
+	ptutil/include/DfxSdk.h
+	ptutil/include/File.h
+	ptutil/include/GraphicEq.h
+	ptutil/include/Prelst.h
+	ptutil/include/Pwav.h
+	ptutil/include/SurroundSyn.h
+	ptutil/include/boardrv1.h
+	ptutil/include/c_aural.h
+	ptutil/include/c_dly1.h
+	ptutil/include/c_dsps.h
+	ptutil/include/c_lex.h
+	ptutil/include/c_max.h
+	ptutil/include/c_peq.h
+	ptutil/include/c_play.h
+	ptutil/include/c_wid.h
+	ptutil/include/codedefs.h
+	ptutil/include/com.h
+	ptutil/include/comSftwr.h
+	ptutil/include/comSftwrCPP.h
+	ptutil/include/demodef.h
+	ptutil/include/dfxSharedGlobals.h
+	ptutil/include/dfxSharedUtil.h
+	ptutil/include/dfxp.h
+	ptutil/include/dfxpDefs.h
+	ptutil/include/dongle.h
+	ptutil/include/dsp_mem1.h
+	ptutil/include/dspfxp.h
+	ptutil/include/dspfxp_studioverb.h
+	ptutil/include/dutcom.h
+	ptutil/include/dutinit.h
+	ptutil/include/dutio.h
+	ptutil/include/dynamic_build_defines.h
+	ptutil/include/filt.h
+	ptutil/include/hrdwr.h
+	ptutil/include/hutil.h
+	ptutil/include/kerLatic.h
+	ptutil/include/kercntl.h
+	ptutil/include/kerdelay.h
+	ptutil/include/kerdma.h
+	ptutil/include/kerdmaru.h
+	ptutil/include/kerfilt.h
+	ptutil/include/kernoise.h
+	ptutil/include/midi.h
+	ptutil/include/mry.h
+	ptutil/include/mth.h
+	ptutil/include/pcfg.h
+	ptutil/include/platform.h
+	ptutil/include/product_type.h
+	ptutil/include/pstr.h
+	ptutil/include/pt_defs.h
+	ptutil/include/qnt.h
+	ptutil/include/realSample.h
+	ptutil/include/reg.h
+	ptutil/include/slout.h
+	ptutil/include/sos.h
+	ptutil/include/spectrum.h
+	ptutil/include/vals.h
+	ptutil/realSample/u_realSample.h
+	u_DfxDsp.h
+)
+
+add_library(fxsoundDsp STATIC ${FXSOUND_DSP_SOURCES} ${FXSOUND_DSP_HEADERS})
+
+target_include_directories(fxsoundDsp PUBLIC
+	${CMAKE_CURRENT_SOURCE_DIR}
+	${CMAKE_CURRENT_SOURCE_DIR}/include
+	${CMAKE_CURRENT_SOURCE_DIR}/ptutil/include
+	${CMAKE_CURRENT_SOURCE_DIR}/ptutil/COM
+	${CMAKE_CURRENT_SOURCE_DIR}/ptutil/dfxp
+	${CMAKE_CURRENT_SOURCE_DIR}/ptutil/DspUtil/BinauralSync
+	${CMAKE_CURRENT_SOURCE_DIR}/ptutil/DspUtil/GraphicEq
+	${CMAKE_CURRENT_SOURCE_DIR}/ptutil/DspUtil/SurroundSyn
+	${CMAKE_CURRENT_SOURCE_DIR}/ptutil/DspUtil/spectrum
+	${CMAKE_CURRENT_SOURCE_DIR}/ptutil/PRELST
+	${CMAKE_CURRENT_SOURCE_DIR}/ptutil/PWAV
+	${CMAKE_CURRENT_SOURCE_DIR}/ptutil/realSample
+	${CMAKE_CURRENT_SOURCE_DIR}/ptutil/VALS
+	${CMAKE_CURRENT_SOURCE_DIR}/ptComSftDfx
+)
+
+target_compile_definitions(fxsoundDsp PRIVATE
+	_LIB
+	PT_NON_MFC
+	DSPSOFT_TARGET
+	PT_DSP_BUILD=PT_DSP_DFX
+	FXSOUND_DSP_EMBEDDED=1
+	_CRT_SECURE_NO_WARNINGS
+	_CRT_NON_CONFORMING_SWPRINTFS
+	NOMINMAX
+)
+
+if(MSVC)
+	# This legacy DSP code predates the repository's strict warning profile.
+	target_compile_options(fxsoundDsp PRIVATE /W0)
+endif()
+
+target_link_libraries(fxsoundDsp PUBLIC advapi32 shell32 winmm)
+
+set_property(TARGET fxsoundDsp PROPERTY FOLDER "Third Party/FxSound")

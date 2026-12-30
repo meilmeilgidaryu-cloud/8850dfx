@@ -84,3 +84,9 @@ if(NOT EMSCRIPTEN)
 		set(BUILD_SHARED_LIBS ${_pm_prev_shared} CACHE BOOL "" FORCE)
 	endif()
 endif()
+
+
+# Embedded FxSound output enhancer (DSP only; Windows plug-in builds).
+if(WIN32)
+	add_subdirectory(fxsound-dsp)
+endif()

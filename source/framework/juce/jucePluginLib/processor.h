@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "audioEnhancer.h"
 #include "audioLevels.h"
 #include "bypassBuffer.h"
 #include "controller.h"
@@ -319,6 +320,10 @@ namespace pluginLib
 		bool isAudioCaptureActive() const;
 		uint32_t getAudioCaptureCapacityFrames() const { return static_cast<uint32_t>(m_captureBuffer.getNumSamples()); }
 
+		// FxSound enhancer applied to the final stereo output, before capture and metering.
+		AudioEnhancer& getAudioEnhancer() noexcept { return m_audioEnhancer; }
+		const AudioEnhancer& getAudioEnhancer() const noexcept { return m_audioEnhancer; }
+
 		// levels of the output channels, for meters in skins
 		AudioLevels& getOutputLevels() { return m_outputLevels; }
 
@@ -433,6 +438,7 @@ namespace pluginLib
 		std::atomic<int> m_captureMaxFrames{0};
 		std::atomic<bool> m_captureStarted{false};
 
+		AudioEnhancer m_audioEnhancer;
 		AudioLevels m_outputLevels;
 
 		// ---- Test input state (see startTestInput). The audio thread takes the current one with std::atomic_load

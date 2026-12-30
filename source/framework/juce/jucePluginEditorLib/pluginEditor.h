@@ -66,6 +66,7 @@ namespace pluginLib
 
 namespace jucePluginEditorLib
 {
+	class AudioEnhancerWindow;
 	class SettingsPlugin;
 	class Settings;
 	class FocusedParameter;
@@ -143,7 +144,6 @@ namespace jucePluginEditorLib
 		virtual bool openContextMenuForParameter(const Rml::Event& _event);
 
 		// entries of the product in the context menu, after those of PluginEditorState::initContextMenu
-		virtual void initContextMenu(juceRmlUi::Menu&) {}
 
 		bool copyRegionToClipboard(const std::string& _regionId) const;
 		bool copyParametersToClipboard(const std::vector<std::string>& _params, const std::string& _regionId = {}) const;
@@ -229,6 +229,8 @@ namespace jucePluginEditorLib
 		static std::string getAbsoluteSkinFolder(const Processor& _processor, const std::string& _skinFolder);
 
 		void showSettings(bool _show);
+		void showAudioEnhancerWindow();
+		virtual void initContextMenu(juceRmlUi::Menu& _menu);
 		// The dense settings layout (tus_settings_compact.rml): the same pages, sized from the window instead of the
 		// skin, for editors too small for the default one.
 		virtual bool useCompactSettings() const { return false; }
@@ -280,6 +282,7 @@ namespace jucePluginEditorLib
 		std::unique_ptr<MidiPorts> m_midiPorts;
 
 		std::unique_ptr<Settings> m_settings;
+		std::unique_ptr<AudioEnhancerWindow> m_audioEnhancerWindow;
 
 		baseLib::EventListener<uint8_t> m_onCurrentPartChanged;
 

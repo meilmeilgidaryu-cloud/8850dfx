@@ -1,5 +1,7 @@
 #include "pluginEditor.h"
 
+#include "audioEnhancerWindow.h"
+
 #include "pluginProcessor.h"
 
 #include "focusedParameter.h"
@@ -80,6 +82,7 @@ namespace jucePluginEditorLib
 
 		setMidiLearnMode(false);
 
+		m_audioEnhancerWindow.reset();
 		m_overlays.reset();
 
 		m_midiPorts.reset();
@@ -1353,4 +1356,28 @@ namespace jucePluginEditorLib
 			onSettingsOpened();
 		}
 	}
+	void Editor::showAudioEnhancerWindow()
+	{
+		if (!pluginLib::AudioEnhancer::isSupported())
+			return;
+
+		if (!m_audioEnhancerWindow)
+			m_audioEnhancerWindow = std::make_unique<AudioEnhancerWindow>(m_processor.getAudioEnhancer());
+
+		m_audioEnhancerWindow->setVisible(true);
+		m_audioEnhancerWindow->toFront(true);
+	}
+
+	void Editor::initContextMenu(juceRmlUi::Menu& _menu)
+	{
+#if JUCE_WINDOWS
+		_menu.addSeparator();
+		_menu.addEntry("Output Audio Enhancer...", [this]
+		{
+			showAudioEnhancerWindow();
+		});
+#endif
+	}
+
+
 }

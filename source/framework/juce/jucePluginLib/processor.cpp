@@ -479,6 +479,17 @@ namespace pluginLib
 			s.write(m_inputGain.load());
 			s.write(m_outputGain.load());
 		}
+		{
+			const auto state = m_audioEnhancer.getState();
+			baseLib::ChunkWriter cw(s, "FXEN", 1);
+			s.write<uint8_t>(state.enabled ? 1 : 0);
+			s.write<uint8_t>(state.eqEnabled ? 1 : 0);
+			s.write(state.masterGainDb);
+			for (const auto value : state.effects)
+				s.write(value);
+			for (const auto value : state.eqBands)
+				s.write(value);
+		}
 
 		if(m_dspClockPercent != 100)
 		{
@@ -533,6 +544,19 @@ namespace pluginLib
 		_cr.add("GAIN", 1, [this](baseLib::BinaryStream& _binaryStream, uint32_t _version)
 		{
 			readGain(_binaryStream);
+		});
+
+		_cr.add("FXEN", 1, [this](baseLib::BinaryStream& _binaryStream, uint32_t _version)
+		{
+			AudioEnhancer::State state;
+			state.enabled = _binaryStream.read<uint8_t>() != 0;
+			state.eqEnabled = _binaryStream.read<uint8_t>() != 0;
+			state.masterGainDb = _binaryStream.read<float>();
+			for (auto& value : state.effects)
+				value = _binaryStream.read<float>();
+			for (auto& value : state.eqBands)
+				value = _binaryStream.read<float>();
+			m_audioEnhancer.setState(state);
 		});
 
 		_cr.add("DSPC", 1, [this](baseLib::BinaryStream& _binaryStream, uint32_t _version)
@@ -860,6 +884,7 @@ namespace pluginLib
 		// JUCE reports the buses it constructs before this class is there to hear it
 		updateOutputMap();
 		m_outputScratch.setSize(static_cast<int>(synthLib::TAudioOutputs().size()), samplesPerBlock);
+		m_audioEnhancer.prepare(sampleRate, samplesPerBlock);
 
 		// (Re)allocate the audio-capture buffer for this sample rate, hard-capped so a capture that is never
 		// stopped cannot grow unbounded. Done here (no audio running) so the audio thread never allocates.
@@ -1135,6 +1160,7 @@ namespace pluginLib
 			}
 		}
 
+		m_audioEnhancer.process(buffer, totalNumOutputChannels, numSamples);
 		captureAudioBlock(buffer, numSamples);
 		m_outputLevels.process(buffer, getTotalNumOutputChannels(), numSamples, getSampleRate());
 
