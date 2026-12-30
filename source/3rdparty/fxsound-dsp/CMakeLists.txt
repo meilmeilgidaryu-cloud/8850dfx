@@ -33,6 +33,13 @@ set(FXSOUND_DSP_SOURCES
 	ptutil/FILE/FileOpen.cpp
 	ptutil/SLOUT/Slout.cpp
 	ptutil/PSTR/pstr.cpp
+	ptutil/PSTR/pstrArrayEmbedded.cpp
+	ptutil/PSTR/pstrWide.cpp
+	ptutil/MTH/MthBuffer.cpp
+	ptutil/MTH/Mthfreq.cpp
+	ptutil/MTH/MthUtil.cpp
+	ptechDsp/Play/Play16/Play16.c
+	ptechDsp/Play/Play32/Play32.c
 	ptutil/dfxp/dfxpComm.cpp
 	ptutil/dfxp/dfxpEq.cpp
 	ptutil/dfxp/dfxpGet.cpp
@@ -206,6 +213,7 @@ target_include_directories(fxsoundDsp PUBLIC
 	${CMAKE_CURRENT_SOURCE_DIR}/include
 	${CMAKE_CURRENT_SOURCE_DIR}/ptutil/include
 	${CMAKE_CURRENT_SOURCE_DIR}/ptutil/COM
+	${CMAKE_CURRENT_SOURCE_DIR}/ptutil/MTH
 	${CMAKE_CURRENT_SOURCE_DIR}/ptutil/dfxp
 	${CMAKE_CURRENT_SOURCE_DIR}/ptutil/DspUtil/BinauralSync
 	${CMAKE_CURRENT_SOURCE_DIR}/ptutil/DspUtil/GraphicEq

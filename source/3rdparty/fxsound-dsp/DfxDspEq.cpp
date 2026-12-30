@@ -25,8 +25,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "DfxSdk.h"
 #include "vals.h"
 #include "GraphicEq.h"
-#include "reg.h"
-#include "mth.h"
 #include "ptutil/dfxp/u_dfxp.h"
 
 int DFXP_GRAPHIC_EQ_NUM_BANDS = 31;
@@ -47,63 +45,9 @@ int DFXP_GRAPHIC_EQ_NUM_BANDS = 31;
 */
 int DfxDspPrivate::eqUpdateFromRegistry(int *ip_eq_changed)
 {
-	int i_band_num;
-	realtype r_boost_cut_from_processing;
-	realtype r_boost_cut_from_registry;
-	wchar_t wcp_boost_cut_from_processing[PT_MAX_GENERIC_STRLEN];
-	wchar_t wcp_boost_cut_from_registry[PT_MAX_GENERIC_STRLEN];
-	int i_eq_on_state_from_memory;
-	int i_eq_on_state_from_registry;
-
-	*ip_eq_changed = IS_FALSE;
-
-	/* Check if the on/off state has changed */
-	if (dfxpEqGetProcessingOn(dfxp_handle_, DFXP_STORAGE_TYPE_MEMORY, &i_eq_on_state_from_memory) != OKAY)
-		return(NOT_OKAY);
-	if (dfxpEqGetProcessingOn(dfxp_handle_, DFXP_STORAGE_TYPE_REGISTRY, &i_eq_on_state_from_registry) != OKAY)
-		return(NOT_OKAY);
-	if (i_eq_on_state_from_memory != i_eq_on_state_from_registry)
-	{
-		*ip_eq_changed = IS_TRUE;
-
-		/* Store the new setting in memory */
-		if (dfxpEqSetProcessingOn(dfxp_handle_, DFXP_STORAGE_TYPE_MEMORY, i_eq_on_state_from_registry) != OKAY)
-			return(NOT_OKAY);
-
-		/* If eq has been turned off, then turn Hyperbass off */
-		if (i_eq_on_state_from_registry == IS_FALSE)
-		{
-			if (dfxpSetButtonValue(dfxp_handle_, DFX_UI_BUTTON_BASS_BOOST, IS_FALSE) != OKAY)
-				return(NOT_OKAY);
-		}
-	}
-
-	for (i_band_num = 1; i_band_num <= DFXP_GRAPHIC_EQ_NUM_BANDS; i_band_num++)
-	{
-		/* Get the currently utilized eq setting */
-		if (dfxpEqGetBandBoostCut_FromProcessing(dfxp_handle_, i_band_num, &r_boost_cut_from_processing, wcp_boost_cut_from_processing) != OKAY)
-			return(NOT_OKAY);
-
-		/* Get the eq setting from the registry */
-		if (dfxpEqGetBandBoostCut_FromRegistry(dfxp_handle_, i_band_num, &r_boost_cut_from_registry, wcp_boost_cut_from_registry) != OKAY)
-			return(NOT_OKAY);
-
-		/*
-		* Check if setting has changed.
-		* NOTE: Since we are comparing real values we must compare their string equivalents as they would be stored in the registry.
-		*/
-		if (wcscmp(wcp_boost_cut_from_processing, wcp_boost_cut_from_registry))
-		{
-			*ip_eq_changed = IS_TRUE;
-
-			/* Set the new value */
-			if (dfxpEqSetBandBoostCut(dfxp_handle_, DFXP_STORAGE_TYPE_MEMORY, i_band_num, r_boost_cut_from_registry) != OKAY)
-				return(NOT_OKAY);
-
-		}
-	}
-
-	return(OKAY);
+	if (ip_eq_changed != nullptr)
+		*ip_eq_changed = IS_FALSE;
+	return OKAY;
 }
 
 int DfxDspPrivate::resetEQ()
@@ -114,7 +58,7 @@ int DfxDspPrivate::resetEQ()
 
 	for (i_band_num = 1; i_band_num <= DFXP_GRAPHIC_EQ_NUM_BANDS; i_band_num++)
 	{
-		if (dfxpEqSetBandBoostCut(dfxp_handle_, DFXP_STORAGE_TYPE_ALL, i_band_num, (realtype)0.0) != OKAY)
+		if (dfxpEqSetBandBoostCut(dfxp_handle_, DFXP_STORAGE_TYPE_MEMORY, i_band_num, (realtype)0.0) != OKAY)
 			return(NOT_OKAY);
 	}
 
@@ -144,20 +88,20 @@ int DfxDspPrivate::getGraphicEqInfoFromVals(PT_HANDLE *hp_vals)
 	{
 		i_eq_on = IS_TRUE;
 
-		if (dfxpEqSetProcessingOn(dfxp_handle_, DFXP_STORAGE_TYPE_REGISTRY, i_eq_on) != OKAY)
+		if (dfxpEqSetProcessingOn(dfxp_handle_, DFXP_STORAGE_TYPE_MEMORY, i_eq_on) != OKAY)
 			return(NOT_OKAY);
 
 		for (i_band_num = 1; i_band_num <= graphic_eq_num_bands; i_band_num++)
 		{
 			r_boost_cut = (realtype)0.0;
 
-			if (dfxpEqSetBandBoostCut(dfxp_handle_, DFXP_STORAGE_TYPE_ALL, i_band_num, r_boost_cut) != OKAY)
+			if (dfxpEqSetBandBoostCut(dfxp_handle_, DFXP_STORAGE_TYPE_MEMORY, i_band_num, r_boost_cut) != OKAY)
 				return(NOT_OKAY);
 		}
 	}
 	else
 	{
-		if (dfxpEqSetProcessingOn(dfxp_handle_, DFXP_STORAGE_TYPE_REGISTRY, i_eq_on) != OKAY)
+		if (dfxpEqSetProcessingOn(dfxp_handle_, DFXP_STORAGE_TYPE_MEMORY, i_eq_on) != OKAY)
 			return(NOT_OKAY);
 
 		PT_HANDLE* graphic_eq_handle;
@@ -220,7 +164,7 @@ int DfxDspPrivate::getGraphicEqInfoFromVals(PT_HANDLE *hp_vals)
 			// ------------------------------------------------------ Use interpolated values
 			for (int i_band_num = 1; i_band_num <= graphic_eq_num_bands; i_band_num++)
 			{
-				if (dfxpEqSetBandBoostCut(dfxp_handle_, DFXP_STORAGE_TYPE_ALL, i_band_num, r_boost_cut_interpolated[i_band_num]) != OKAY)
+				if (dfxpEqSetBandBoostCut(dfxp_handle_, DFXP_STORAGE_TYPE_MEMORY, i_band_num, r_boost_cut_interpolated[i_band_num]) != OKAY)
 					return(NOT_OKAY);
 			}
 		}
@@ -229,7 +173,7 @@ int DfxDspPrivate::getGraphicEqInfoFromVals(PT_HANDLE *hp_vals)
 			// ------------------------------------------------------ Use original values if the number of bands is the same
 			for (int i_band_num = 1; i_band_num <= graphic_eq_num_bands; i_band_num++)
 			{
-				if (dfxpEqSetBandBoostCut(dfxp_handle_, DFXP_STORAGE_TYPE_ALL, i_band_num, r_boost_cut_original[i_band_num]) != OKAY)
+				if (dfxpEqSetBandBoostCut(dfxp_handle_, DFXP_STORAGE_TYPE_MEMORY, i_band_num, r_boost_cut_original[i_band_num]) != OKAY)
 					return(NOT_OKAY);
 
 				if (GraphicEqGetBandCenterFrequency(hp_graphicEq, i_band_num, &r_freq) != OKAY)
@@ -248,87 +192,18 @@ int DfxDspPrivate::getGraphicEqInfoFromVals(PT_HANDLE *hp_vals)
 /*
 * Modeled after dfxpEqSetProcessingOn() in dfxpEq.cpp.
 */
-int DfxDspPrivate::eqSetProcessingOn(int i_storage_type, int i_on)
+int DfxDspPrivate::eqSetProcessingOn(int, int i_on)
 {
-	wchar_t wcp_full_key_path[PT_MAX_PATH_STRLEN];
-	wchar_t wcp_key_value[DFXP_REGISTRY_BUFFER_LENGTH];
-
-
-	/* Store setting in memory (if requested) */
-	if ((i_storage_type == DFXP_STORAGE_TYPE_MEMORY) ||
-		(i_storage_type == DFXP_STORAGE_TYPE_ALL))
-	{
-		eq_processing_on_ = i_on;
-	}
-
-	/* Store setting in registry (if requested) */
-	if ((i_storage_type == DFXP_STORAGE_TYPE_REGISTRY) ||
-		(i_storage_type == DFXP_STORAGE_TYPE_ALL))
-	{
-		swprintf(wcp_full_key_path, L"%s\\%s\\%d\\%d\\%s\\%s\\%s",
-			DFXP_REGISTRY_TOP_WIDE,
-			product_specific_.wcp_registry_product_name,
-			product_specific_.major_version,
-			vendor_specific_.vendor_code,
-			DFXP_REGISTRY_LASTUSED_WIDE,
-			DFXP_REGISTRY_EQ_FOLDER_NAME_WIDE,
-			DFXP_REGISTRY_EQ_ON_WIDE);
-
-		swprintf(wcp_key_value, L"%d", i_on);
-
-		if (regCreateKey_Wide(REG_CURRENT_USER, wcp_full_key_path, wcp_key_value) != OKAY)
-			return(NOT_OKAY);
-	}
-
-	return(OKAY);
+	eq_processing_on_ = i_on;
+	return OKAY;
 }
 
-/*
-* Modeled after dfxpEqGetProcessingOn() in dfxpEq.cpp.
-*/
-int DfxDspPrivate::eqGetProcessingOn(int i_storage_type, int *ip_on)
+int DfxDspPrivate::eqGetProcessingOn(int, int *ip_on)
 {
-	wchar_t wcp_full_key_path[PT_MAX_PATH_STRLEN];
-	wchar_t wcp_key_value[DFXP_REGISTRY_BUFFER_LENGTH];
-	int key_exists;
-	int use_default;
-	int is_long;
-
-	*ip_on = IS_TRUE;
-
-	if (i_storage_type == DFXP_STORAGE_TYPE_MEMORY)
-	{
-		*ip_on = eq_processing_on_;
-		return(OKAY);
-	}
-
-	swprintf(wcp_full_key_path, L"%s\\%s\\%d\\%d\\%s\\%s\\%s",
-		DFXP_REGISTRY_TOP_WIDE,
-		product_specific_.wcp_registry_product_name,
-		product_specific_.major_version,
-		vendor_specific_.vendor_code,
-		DFXP_REGISTRY_LASTUSED_WIDE,
-		DFXP_REGISTRY_EQ_FOLDER_NAME_WIDE,
-		DFXP_REGISTRY_EQ_ON_WIDE);
-
-	if (regReadKey_Wide(REG_CURRENT_USER, wcp_full_key_path, &key_exists, wcp_key_value,
-		(unsigned long)DFXP_REGISTRY_BUFFER_LENGTH) != OKAY)
-		return(NOT_OKAY);
-
-	use_default = IS_TRUE;
-
-	if (key_exists)
-	{
-		if (mthIsLong_Wide(wcp_key_value, &is_long) != OKAY)
-			return(NOT_OKAY);
-		if (is_long)
-			use_default = IS_FALSE;
-	}
-
-	if (!use_default)
-		*ip_on = _wtoi(wcp_key_value);
-
-	return(OKAY);
+	if (ip_on == nullptr)
+		return NOT_OKAY;
+	*ip_on = eq_processing_on_;
+	return OKAY;
 }
 
 void DfxDspPrivate::eqOn(bool on)

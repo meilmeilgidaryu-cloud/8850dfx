@@ -32,8 +32,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "DfxSdk.h"
 #include "qnt.h"
 #include "GraphicEq.h"
-#include "reg.h"
-#include "mth.h"
 
 /*
  * FUNCTION: dfxp_EqInit() 
@@ -52,7 +50,7 @@ int dfxp_EqInit(PT_HANDLE *hp_dfxp)
 		return(NOT_OKAY);
 
 	/* Initialize the processing on flag */
-	if (dfxpEqGetProcessingOn(hp_dfxp, DFXP_STORAGE_TYPE_REGISTRY, &(cast_handle->eq.i_processing_on)) != OKAY)
+	if (dfxpEqGetProcessingOn(hp_dfxp, DFXP_STORAGE_TYPE_MEMORY, &(cast_handle->eq.i_processing_on)) != OKAY)
 		return(NOT_OKAY);
 
 
@@ -97,111 +95,26 @@ int dfxpEqSetEqType(PT_HANDLE *hp_dfxp, int i_eq_type)
  *  DFXP_STORAGE_TYPE_ALL
  *
  */
-int dfxpEqSetProcessingOn(PT_HANDLE *hp_dfxp, int i_storage_type, int i_on)
+int dfxpEqSetProcessingOn(PT_HANDLE *hp_dfxp, int, int i_on)
 {
-	struct dfxpHdlType *cast_handle;
-	wchar_t wcp_full_key_path[PT_MAX_PATH_STRLEN];
-	wchar_t wcp_key_value[DFXP_REGISTRY_BUFFER_LENGTH];
-
-	cast_handle = (struct dfxpHdlType *)(hp_dfxp);
-
+	struct dfxpHdlType *cast_handle = (struct dfxpHdlType *)(hp_dfxp);
 	if (cast_handle == NULL)
-		return(OKAY);
-
-	/* Store setting in memory (if requested) */
-	if ((i_storage_type == DFXP_STORAGE_TYPE_MEMORY) ||
-		 (i_storage_type == DFXP_STORAGE_TYPE_ALL))
-	{
-		cast_handle->eq.i_processing_on = i_on;
-	}
-
-	/* Store setting in registry (if requested) */
-	if ((i_storage_type == DFXP_STORAGE_TYPE_REGISTRY) ||
-		 (i_storage_type == DFXP_STORAGE_TYPE_ALL))
-	{
-		swprintf(wcp_full_key_path, L"%s\\%s\\%d\\%d\\%s\\%s\\%s", 
-									DFXP_REGISTRY_TOP_WIDE, 
-									cast_handle->wcp_product_name, 
-									cast_handle->major_version,
-									cast_handle->vendor_code, 
-									DFXP_REGISTRY_LASTUSED_WIDE, 
-									DFXP_REGISTRY_EQ_FOLDER_NAME_WIDE,
-									DFXP_REGISTRY_EQ_ON_WIDE);
-	
-		swprintf(wcp_key_value, L"%d", i_on);
-
-		if (regCreateKey_Wide(REG_CURRENT_USER, wcp_full_key_path, wcp_key_value) != OKAY)
-		 return(NOT_OKAY);
-	}
-
-	return(OKAY);
+		return OKAY;
+	cast_handle->eq.i_processing_on = i_on;
+	return OKAY;
 }
 
-
-/*
- * FUNCTION: dfxpEqGetProcessingOn() 
- * DESCRIPTION:
- *
- *  i_storage_type can be either:
- *  DFXP_STORAGE_TYPE_REGISTRY
- *  DFXP_STORAGE_TYPE_MEMORY
- *
- */
-int dfxpEqGetProcessingOn(PT_HANDLE *hp_dfxp, int i_storage_type, int *ip_on)
+int dfxpEqGetProcessingOn(PT_HANDLE *hp_dfxp, int, int *ip_on)
 {
-	struct dfxpHdlType *cast_handle;
-	wchar_t wcp_full_key_path[PT_MAX_PATH_STRLEN];
-	wchar_t wcp_key_value[DFXP_REGISTRY_BUFFER_LENGTH];
-	int key_exists;
-	int use_default;
-   int is_long;
-
-	cast_handle = (struct dfxpHdlType *)(hp_dfxp);
-
+	struct dfxpHdlType *cast_handle = (struct dfxpHdlType *)(hp_dfxp);
 	if (cast_handle == NULL)
-		return(OKAY);
-
-	*ip_on = IS_TRUE;
-
-	if (i_storage_type == DFXP_STORAGE_TYPE_MEMORY)
-	{
-		*ip_on = cast_handle->eq.i_processing_on;
-		return(OKAY);
-	}
-
-	swprintf(wcp_full_key_path, L"%s\\%s\\%d\\%d\\%s\\%s\\%s", 
-									DFXP_REGISTRY_TOP_WIDE, 
-									cast_handle->wcp_product_name, 
-									cast_handle->major_version,
-									cast_handle->vendor_code, 
-									DFXP_REGISTRY_LASTUSED_WIDE, 
-									DFXP_REGISTRY_EQ_FOLDER_NAME_WIDE,
-									DFXP_REGISTRY_EQ_ON_WIDE);
-
-	if (regReadKey_Wide(REG_CURRENT_USER, wcp_full_key_path, &key_exists, wcp_key_value,
-	   (unsigned long)DFXP_REGISTRY_BUFFER_LENGTH) != OKAY)
-	      return(NOT_OKAY);
-
-	use_default = IS_TRUE;
-
-	if (key_exists)
-	{
-		if (mthIsLong_Wide(wcp_key_value, &is_long) != OKAY)
-			return(NOT_OKAY);
-		if (is_long)
-			use_default = IS_FALSE;
-	}
-
-	if (!use_default)
-		*ip_on = _wtoi(wcp_key_value);
-
-	return(OKAY);
+		return OKAY;
+	if (ip_on == NULL)
+		return NOT_OKAY;
+	*ip_on = cast_handle->eq.i_processing_on;
+	return OKAY;
 }
 
-/*
- * FUNCTION: dfxpEqGetBandCenterFrequency() 
- * DESCRIPTION:
- */
 int dfxpEqGetBandCenterFrequency(PT_HANDLE *hp_dfxp, int i_band_num, realtype *rp_center_freq)
 {
 	struct dfxpHdlType *cast_handle;
@@ -224,69 +137,22 @@ int dfxpEqGetBandCenterFrequency(PT_HANDLE *hp_dfxp, int i_band_num, realtype *r
  * FUNCTION: dfxpEqSetBandBoostCut() 
  * DESCRIPTION:
  */
-int dfxpEqSetBandBoostCut(PT_HANDLE *hp_dfxp, int i_storage_type, int i_band_num, realtype r_boost_cut)
-{	
-	struct dfxpHdlType *cast_handle;
-	wchar_t wcp_keyname[PT_MAX_GENERIC_STRLEN];
-	wchar_t wcp_key_value[DFXP_REGISTRY_BUFFER_LENGTH];
-	wchar_t wcp_full_key_path[PT_MAX_PATH_STRLEN];
-
-	cast_handle = (struct dfxpHdlType *)(hp_dfxp);
-
+int dfxpEqSetBandBoostCut(PT_HANDLE *hp_dfxp, int, int i_band_num, realtype r_boost_cut)
+{
+	struct dfxpHdlType *cast_handle = (struct dfxpHdlType *)(hp_dfxp);
 	if (cast_handle == NULL)
-		return(OKAY);
-
+		return OKAY;
 	if (cast_handle->eq.graphicEq_hdl == NULL)
-		return(NOT_OKAY);
-
+		return NOT_OKAY;
 	if ((i_band_num < 1) || (i_band_num > DFXP_GRAPHIC_EQ_NUM_BANDS))
-		return(NOT_OKAY);
-
+		return NOT_OKAY;
 	if (r_boost_cut < DFXP_GRAPHIC_EQ_MIN_BOOST_OR_CUT_DB)
 		r_boost_cut = DFXP_GRAPHIC_EQ_MIN_BOOST_OR_CUT_DB;
 	else if (r_boost_cut > DFXP_GRAPHIC_EQ_MAX_BOOST_OR_CUT_DB)
 		r_boost_cut = DFXP_GRAPHIC_EQ_MAX_BOOST_OR_CUT_DB;
-
-	/* Store new setting in memory */
-	if ((i_storage_type == DFXP_STORAGE_TYPE_MEMORY)  ||
-		 (i_storage_type == DFXP_STORAGE_TYPE_ALL))
-	{
-		if (GraphicEqSetBandBoostCut(cast_handle->eq.graphicEq_hdl, i_band_num, r_boost_cut) != OKAY)
-			return(NOT_OKAY);
-	}
-
-	/* Store new setting in the registry */
-	if ((i_storage_type == DFXP_STORAGE_TYPE_REGISTRY)  ||
-		 (i_storage_type == DFXP_STORAGE_TYPE_ALL))
-	{
-		/* Save the new setting in the registry */
-		swprintf(wcp_keyname, L"%s%d", DFXP_REGISTRY_EQ_BAND_NAME_WIDE, i_band_num);
-
-		swprintf(wcp_full_key_path, L"%s\\%s\\%d\\%d\\%s\\%s\\%s", 
-									DFXP_REGISTRY_TOP_WIDE, 
-									cast_handle->wcp_product_name, 
-									cast_handle->major_version,
-									cast_handle->vendor_code, 
-									DFXP_REGISTRY_LASTUSED_WIDE, 
-									DFXP_REGISTRY_EQ_FOLDER_NAME_WIDE,
-									wcp_keyname);
-	
-		swprintf(wcp_key_value, L"%.2f", r_boost_cut);
-
-		if (regCreateKey_Wide(REG_CURRENT_USER, wcp_full_key_path, wcp_key_value) != OKAY)
-			return(NOT_OKAY);
-	}
-
-	return(OKAY);
+	return GraphicEqSetBandBoostCut(cast_handle->eq.graphicEq_hdl, i_band_num, r_boost_cut);
 }
 
-/*
- * FUNCTION: dfxpEqGetBandBoostCut_FromProcessing() 
- * DESCRIPTION:
- *
- *  Gets the currently utilized boost cut setting for the specified band.
- *
- */
 int dfxpEqGetBandBoostCut_FromProcessing(PT_HANDLE *hp_dfxp, int i_band_num, realtype *rp_boost_cut, wchar_t *wcp_boost_cut)
 {	
 	struct dfxpHdlType *cast_handle;
@@ -321,67 +187,10 @@ int dfxpEqGetBandBoostCut_FromProcessing(PT_HANDLE *hp_dfxp, int i_band_num, rea
  *
  */
 int dfxpEqGetBandBoostCut_FromRegistry(PT_HANDLE *hp_dfxp, int i_band_num, realtype *rp_boost_cut, wchar_t *wcp_boost_cut)
-{	
-	struct dfxpHdlType *cast_handle;
-
-	cast_handle = (struct dfxpHdlType *)(hp_dfxp);
-
-	if (cast_handle == NULL)
-		return(OKAY);
-
-	wchar_t wcp_keyname[PT_MAX_GENERIC_STRLEN];
-	wchar_t wcp_key_value[DFXP_REGISTRY_BUFFER_LENGTH];
-	wchar_t wcp_full_key_path[PT_MAX_PATH_STRLEN];
-	int key_exists;
-
-	*rp_boost_cut = (realtype)0.0;
-	swprintf(wcp_boost_cut, L"%.2f", *rp_boost_cut);
-
-	if (cast_handle->eq.graphicEq_hdl == NULL)
-		return(NOT_OKAY);
-
-	if ((i_band_num < 1) || (i_band_num > DFXP_GRAPHIC_EQ_NUM_BANDS))
-		return(NOT_OKAY);
-
-	/* Calculate name the registry */
-	swprintf(wcp_keyname, L"%s%d", DFXP_REGISTRY_EQ_BAND_NAME_WIDE, i_band_num);
-
-	swprintf(wcp_full_key_path, L"%s\\%s\\%d\\%d\\%s\\%s\\%s", 
-									DFXP_REGISTRY_TOP_WIDE, 
-									cast_handle->wcp_product_name, 
-									cast_handle->major_version,
-									cast_handle->vendor_code, 
-									DFXP_REGISTRY_LASTUSED_WIDE, 
-									DFXP_REGISTRY_EQ_FOLDER_NAME_WIDE,
-									wcp_keyname);
-
-	if (regReadKey_Wide(REG_CURRENT_USER, wcp_full_key_path, &key_exists, wcp_key_value,
-				(unsigned long)DFXP_REGISTRY_BUFFER_LENGTH) != OKAY)
-	         return(NOT_OKAY);
-
-	if (key_exists == IS_FALSE)
-		return(OKAY);
-
-	if (wcslen(wcp_key_value) <= 0)
-		return(OKAY);
-
-	swscanf(wcp_key_value, L"%g\n", rp_boost_cut);
-
-	/* Make sure value is in proper range */
-	if (*rp_boost_cut < DFXP_GRAPHIC_EQ_MIN_BOOST_OR_CUT_DB) 
-		*rp_boost_cut = DFXP_GRAPHIC_EQ_MIN_BOOST_OR_CUT_DB;
-	else if (*rp_boost_cut > DFXP_GRAPHIC_EQ_MAX_BOOST_OR_CUT_DB)
-		*rp_boost_cut = DFXP_GRAPHIC_EQ_MAX_BOOST_OR_CUT_DB;
-
-	swprintf(wcp_boost_cut, L"%s", wcp_key_value);
-
-	return(OKAY);
+{
+	return dfxpEqGetBandBoostCut_FromProcessing(hp_dfxp, i_band_num, rp_boost_cut, wcp_boost_cut);
 }
 
-/*
- * FUNCTION: dfxpEqGetGraphicEqHdl() 
- * DESCRIPTION:
- */
 int dfxpEqGetGraphicEqHdl(PT_HANDLE *hp_dfxp, PT_HANDLE **hpp_graphicEq)
 {
 	struct dfxpHdlType *cast_handle;
