@@ -10,7 +10,7 @@
 #include "juceRmlUi/rmlHelper.h"
 #include "juceUiLib/messageBox.h"
 #include "juceUiLib/legalDisclaimer.h"
-#include "jucePluginEditorLib/audioEnhancerWindow.h"
+#include "88emuplayer/ui/Emu88AudioEnhancerWindow.h"
 #include "RmlUi/Core/Context.h"
 
 #include <algorithm>
@@ -354,7 +354,7 @@ namespace emu88Player
 			return;
 
 		if (!m_audioEnhancerWindow)
-			m_audioEnhancerWindow = std::make_unique<jucePluginEditorLib::AudioEnhancerWindow>(
+			m_audioEnhancerWindow = std::make_unique<Emu88AudioEnhancerWindow>(
 				m_processor.getAudioEnhancer(), [this] { m_processor.saveAudioEnhancerState(); });
 
 		m_audioEnhancerWindow->setVisible(true);

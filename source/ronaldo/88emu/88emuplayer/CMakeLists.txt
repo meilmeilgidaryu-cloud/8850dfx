@@ -84,6 +84,7 @@ target_sources(88emuplayer PRIVATE
 	app/Emu88LaunchOptions.cpp app/Emu88LaunchOptions.h
 	app/Emu88Playlist.cpp app/Emu88Playlist.h
 	ui/Emu88Editor.cpp ui/Emu88Editor.h
+	ui/Emu88AudioEnhancerWindow.cpp ui/Emu88AudioEnhancerWindow.h
 	ui/Emu88EditorPlaylist.cpp
 	ui/Emu88EditorSettings.cpp
 	ui/Emu88EditorAudioMidi.cpp
