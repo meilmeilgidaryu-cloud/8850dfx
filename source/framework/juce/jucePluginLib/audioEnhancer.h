@@ -79,5 +79,6 @@ namespace pluginLib
 		std::array<std::atomic<float>, kEffectCount> m_effects{};
 		std::array<std::atomic<float>, kEqBandCount> m_eqBands{};
 		std::atomic<bool> m_ready{false};
+		std::atomic<size_t> m_bandCount{0};
 	};
 }

@@ -53,6 +53,7 @@ namespace pluginLib
 	void AudioEnhancer::prepare(const double sampleRate, const int maximumExpectedSamplesPerBlock)
 	{
 		m_ready.store(false, std::memory_order_release);
+		m_bandCount.store(0, std::memory_order_release);
 
 #if JUCE_WINDOWS
 		if (sampleRate <= 0.0 || maximumExpectedSamplesPerBlock <= 0)
@@ -79,6 +80,7 @@ namespace pluginLib
 		}
 
 		m_impl->appliedValid = false;
+		m_bandCount.store(m_impl->bandCount, std::memory_order_release);
 		m_ready.store(true, std::memory_order_release);
 #else
 		(void)sampleRate;
@@ -197,7 +199,8 @@ namespace pluginLib
 	float AudioEnhancer::getEqBandFrequency(const size_t band) const noexcept
 	{
 #if JUCE_WINDOWS
-		return band < m_impl->bandCount ? m_impl->frequencies[band] : 0.0f;
+		const auto count = m_bandCount.load(std::memory_order_acquire);
+		return band < count ? m_impl->frequencies[band] : 0.0f;
 #else
 		(void)band;
 		return 0.0f;
@@ -207,7 +210,7 @@ namespace pluginLib
 	size_t AudioEnhancer::getEqBandCount() const noexcept
 	{
 #if JUCE_WINDOWS
-		return m_impl->bandCount;
+		return m_bandCount.load(std::memory_order_acquire);
 #else
 		return 0;
 #endif

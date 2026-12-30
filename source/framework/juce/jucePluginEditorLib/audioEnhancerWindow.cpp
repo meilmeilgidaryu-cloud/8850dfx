@@ -17,7 +17,7 @@ namespace jucePluginEditorLib
 			return juce::String(frequency, frequency < 100.0f ? 1 : 0) + " Hz";
 		}
 
-		class EnhancerContent final : public juce::Component
+		class EnhancerContent final : public juce::Component, private juce::Timer
 		{
 		public:
 			explicit EnhancerContent(pluginLib::AudioEnhancer& _enhancer)
@@ -72,25 +72,7 @@ namespace jucePluginEditorLib
 					addAndMakeVisible(m_effectLabels[i]);
 				}
 
-				m_eqCount = std::min(m_enhancer.getEqBandCount(), m_eqSliders.size());
-				for (size_t i = 0; i < m_eqCount; ++i)
-				{
-					auto& slider = m_eqSliders[i];
-					slider.setSliderStyle(juce::Slider::LinearVertical);
-					slider.setRange(-12.0, 12.0, 0.1);
-					slider.setValue(m_enhancer.getEqBandGain(i), juce::dontSendNotification);
-					slider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 52, 18);
-					slider.setColour(juce::Slider::trackColourId, juce::Colour(0xff55b7a6));
-					slider.setColour(juce::Slider::thumbColourId, juce::Colour(0xffe6edf6));
-					slider.onValueChange = [this, i] { m_enhancer.setEqBandGain(i, static_cast<float>(m_eqSliders[i].getValue())); };
-					addAndMakeVisible(slider);
-
-					m_eqLabels[i].setText(formatFrequency(m_enhancer.getEqBandFrequency(i)), juce::dontSendNotification);
-					m_eqLabels[i].setJustificationType(juce::Justification::centred);
-					m_eqLabels[i].setColour(juce::Label::textColourId, juce::Colour(0xffc0cad8));
-					m_eqLabels[i].setFont(juce::Font(juce::FontOptions(10.5f)));
-					addAndMakeVisible(m_eqLabels[i]);
-				}
+				m_eqCount = 0;
 
 				m_eqHeading.setText("31-BAND GRAPHIC EQUALIZER", juce::dontSendNotification);
 				m_eqHeading.setFont(juce::Font(juce::FontOptions(14.0f, juce::Font::bold)));
@@ -114,6 +96,9 @@ namespace jucePluginEditorLib
 				m_footer.setFont(juce::Font(juce::FontOptions(10.5f)));
 				m_footer.setColour(juce::Label::textColourId, juce::Colour(0xff8793a4));
 				addAndMakeVisible(m_footer);
+
+				refreshEqControls();
+				startTimerHz(2);
 			}
 
 			void paint(juce::Graphics& g) override
@@ -156,7 +141,7 @@ namespace jucePluginEditorLib
 
 				if (m_eqCount > 0)
 				{
-					const int bandWidth = std::max(42, eqArea.getWidth() / static_cast<int>(m_eqCount));
+					const int bandWidth = std::max(28, eqArea.getWidth() / static_cast<int>(m_eqCount));
 					for (size_t i = 0; i < m_eqCount; ++i)
 					{
 						auto column = eqArea.removeFromLeft(bandWidth).reduced(2, 0);
@@ -169,6 +154,43 @@ namespace jucePluginEditorLib
 			}
 
 		private:
+			void timerCallback() override
+			{
+				refreshEqControls();
+			}
+
+			void refreshEqControls()
+			{
+				const auto availableBands = std::min(m_enhancer.getEqBandCount(), m_eqSliders.size());
+				if (availableBands <= m_eqCount)
+					return;
+
+				for (size_t i = m_eqCount; i < availableBands; ++i)
+				{
+					auto& slider = m_eqSliders[i];
+					slider.setSliderStyle(juce::Slider::LinearVertical);
+					slider.setRange(-12.0, 12.0, 0.1);
+					slider.setValue(m_enhancer.getEqBandGain(i), juce::dontSendNotification);
+					slider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 52, 18);
+					slider.setColour(juce::Slider::trackColourId, juce::Colour(0xff55b7a6));
+					slider.setColour(juce::Slider::thumbColourId, juce::Colour(0xffe6edf6));
+					slider.onValueChange = [this, i] { m_enhancer.setEqBandGain(i, static_cast<float>(m_eqSliders[i].getValue())); };
+					addAndMakeVisible(slider);
+
+					m_eqLabels[i].setText(formatFrequency(m_enhancer.getEqBandFrequency(i)), juce::dontSendNotification);
+					m_eqLabels[i].setJustificationType(juce::Justification::centred);
+					m_eqLabels[i].setColour(juce::Label::textColourId, juce::Colour(0xffc0cad8));
+					m_eqLabels[i].setFont(juce::Font(juce::FontOptions(10.5f)));
+					addAndMakeVisible(m_eqLabels[i]);
+				}
+
+				m_eqCount = availableBands;
+				m_footer.setText("FxSound DfxDsp  •  All processing is local to this plug-in instance  •  AGPL-3.0",
+					juce::dontSendNotification);
+				resized();
+				repaint();
+			}
+
 			static void configureSlider(juce::Slider& slider, const juce::String& name,
 				const double minimum, const double maximum, const double value, const juce::String& suffix)
 			{
