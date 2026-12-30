@@ -30,6 +30,28 @@ FILE PT_DECLSPEC *fileOpen_Wide(wchar_t* path, const wchar_t* mode, CSlout* logg
 	return stream;
 }
 
+int PT_DECLSPEC fileExist_Wide(wchar_t* path, int* exists)
+{
+	if (path == nullptr || exists == nullptr)
+		return NOT_OKAY;
+
+	const DWORD attributes = GetFileAttributesW(path);
+	*exists = attributes == INVALID_FILE_ATTRIBUTES ? IS_FALSE : IS_TRUE;
+	return OKAY;
+}
+
+int PT_DECLSPEC fileExist(char* path, int* exists)
+{
+	if (path == nullptr || exists == nullptr)
+		return NOT_OKAY;
+
+	wchar_t widePath[PT_MAX_PATH_STRLEN]{};
+	if (MultiByteToWideChar(CP_ACP, MB_PRECOMPOSED, path, -1, widePath, PT_MAX_PATH_STRLEN) == 0)
+		return NOT_OKAY;
+
+	return fileExist_Wide(widePath, exists);
+}
+
 FILE PT_DECLSPEC *fileOpen(char* path, char* mode, CSlout* logger)
 {
 	if (path == nullptr || mode == nullptr)
