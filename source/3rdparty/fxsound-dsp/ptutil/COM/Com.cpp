@@ -141,7 +141,8 @@ int PT_DECLSPEC comInit(PT_HANDLE **hpp_com, int i_softdsp, int i_board_address,
       /* Set info about software dsp. Checks to see if a dongle is present. */
       if (com_SetSoftDspStatus((PT_HANDLE *)cast_handle) != OKAY)
 		{
-         (cast_handle->slout_hdl)->Error(FIRST_LINE, "Call to com_SetSoftDspStatus() failed");
+         char errorMessage[] = "Call to com_SetSoftDspStatus() failed";
+         (cast_handle->slout_hdl)->Error(FIRST_LINE, errorMessage);
          return(NOT_OKAY);
 		}
 	}
