@@ -44,7 +44,7 @@ namespace jucePluginEditorLib
 				m_eqEnabled.onClick = [this] { m_enhancer.setEqEnabled(m_eqEnabled.getToggleState()); };
 				addAndMakeVisible(m_eqEnabled);
 
-				configureSlider(m_masterGain, "Master gain", -12.0, 12.0, 0.0, " dB");
+				configureSlider(m_masterGain, "Master gain", -12.0, 12.0, m_enhancer.getMasterGainDb(), " dB");
 				m_masterGain.setSliderStyle(juce::Slider::LinearHorizontal);
 				m_masterGain.setTextBoxStyle(juce::Slider::TextBoxRight, false, 72, 24);
 				m_masterGain.onValueChange = [this] { m_enhancer.setMasterGainDb(static_cast<float>(m_masterGain.getValue())); };
