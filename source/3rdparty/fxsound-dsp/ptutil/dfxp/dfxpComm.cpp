@@ -134,6 +134,14 @@ int dfxp_ComLoadAndRun(PT_HANDLE *hp_dfxp)
 	if (cast_handle == NULL)
 		return(OKAY);
 
+	// The legacy loader API takes a mutable name even though it only reads it.
+	auto loadAndRun = [&](PT_HANDLE* handle, int is_stereo) -> int
+	{
+		char function_name[] = DFXP_DSP_FUNCTION_NAME;
+		return comSoftDspLoadAndRunNonShared(handle, function_name, cast_handle->internal_sampling_freq,
+			is_stereo, (short)DFXP_DSP_INTERNAL_BIT_WIDTH);
+	};
+
 	int stereo_flag;
 
 	if (cast_handle->num_channels_out == 1)
@@ -143,33 +151,27 @@ int dfxp_ComLoadAndRun(PT_HANDLE *hp_dfxp)
 
 	if( cast_handle->num_channels_out == 1 )
 	{
-		if (comSoftDspLoadAndRunNonShared(cast_handle->com_hdl_front, DFXP_DSP_FUNCTION_NAME, cast_handle->internal_sampling_freq, 
-										stereo_flag, (short)DFXP_DSP_INTERNAL_BIT_WIDTH) != OKAY)
+		if (loadAndRun(cast_handle->com_hdl_front, stereo_flag) != OKAY)
 			return(NOT_OKAY);
 	}
 
 	if( cast_handle->num_channels_out >= 2 )
 	{
 		// Front and rear channels as stereo
-		if (comSoftDspLoadAndRunNonShared(cast_handle->com_hdl_front, DFXP_DSP_FUNCTION_NAME, cast_handle->internal_sampling_freq, 
-										stereo_flag, (short)DFXP_DSP_INTERNAL_BIT_WIDTH) != OKAY)
+		if (loadAndRun(cast_handle->com_hdl_front, stereo_flag) != OKAY)
 			return(NOT_OKAY);
 
-		if (comSoftDspLoadAndRunNonShared(cast_handle->com_hdl_rear, DFXP_DSP_FUNCTION_NAME, cast_handle->internal_sampling_freq, 
-										stereo_flag, (short)DFXP_DSP_INTERNAL_BIT_WIDTH) != OKAY)
+		if (loadAndRun(cast_handle->com_hdl_rear, stereo_flag) != OKAY)
 			return(NOT_OKAY);
 
-		if (comSoftDspLoadAndRunNonShared(cast_handle->com_hdl_side, DFXP_DSP_FUNCTION_NAME, cast_handle->internal_sampling_freq, 
-										stereo_flag, (short)DFXP_DSP_INTERNAL_BIT_WIDTH) != OKAY)
+		if (loadAndRun(cast_handle->com_hdl_side, stereo_flag) != OKAY)
 			return(NOT_OKAY);
 
 		// Center and Subwoofer as mono
-		if (comSoftDspLoadAndRunNonShared(cast_handle->com_hdl_center, DFXP_DSP_FUNCTION_NAME, cast_handle->internal_sampling_freq, 
-										IS_FALSE, (short)DFXP_DSP_INTERNAL_BIT_WIDTH) != OKAY)
+		if (loadAndRun(cast_handle->com_hdl_center, IS_FALSE) != OKAY)
 			return(NOT_OKAY);
 
-		if (comSoftDspLoadAndRunNonShared(cast_handle->com_hdl_subwoofer, DFXP_DSP_FUNCTION_NAME, cast_handle->internal_sampling_freq, 
-										IS_FALSE, (short)DFXP_DSP_INTERNAL_BIT_WIDTH) != OKAY)
+		if (loadAndRun(cast_handle->com_hdl_subwoofer, IS_FALSE) != OKAY)
 			return(NOT_OKAY);
 	}
 

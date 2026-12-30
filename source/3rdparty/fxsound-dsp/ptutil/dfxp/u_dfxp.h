@@ -380,10 +380,10 @@ int dfxp_RegistryGetDfxUniversalUiFullpath(PT_HANDLE *, wchar_t *);
 
 
 /* dfxpSession.cpp */
-int dfxp_SessionWriteIntegerValue(PT_HANDLE *, wchar_t *, int);
-int dfxp_SessionReadIntegerValue(PT_HANDLE *, wchar_t *, int, int *);
-int dfxp_SessionWriteRealValue(PT_HANDLE *, wchar_t *, realtype);
-int dfxp_SessionReadRealValue(PT_HANDLE *, wchar_t *, realtype, realtype *);
+int dfxp_SessionWriteIntegerValue(PT_HANDLE *, const wchar_t *, int);
+int dfxp_SessionReadIntegerValue(PT_HANDLE *, const wchar_t *, int, int *);
+int dfxp_SessionWriteRealValue(PT_HANDLE *, const wchar_t *, realtype);
+int dfxp_SessionReadRealValue(PT_HANDLE *, const wchar_t *, realtype, realtype *);
 int dfxp_CalcHowManyTimesRun(PT_HANDLE *, int *);
 int dfxp_CheckIfFirstTimeRun(PT_HANDLE *, int *);
 

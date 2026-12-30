@@ -37,7 +37,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
  * DESCRIPTION:
  *   Saves the passed integer session value in the registry.
  */
-int dfxp_SessionWriteIntegerValue(PT_HANDLE *hp_dfxp, wchar_t *wcp_key_name, int i_value)
+int dfxp_SessionWriteIntegerValue(PT_HANDLE *hp_dfxp, const wchar_t *wcp_key_name, int i_value)
 {
 	struct dfxpHdlType *cast_handle;
 	wchar_t wcp_key_value[DFXP_REGISTRY_BUFFER_LENGTH];
@@ -117,7 +117,7 @@ int dfxp_SessionWriteIntegerValue(PT_HANDLE *hp_dfxp, wchar_t *wcp_key_name, int
  *   If the last session info does not exist or if this is the first time
  *   run since installation, set to the default values.
  */
-int dfxp_SessionReadIntegerValue(PT_HANDLE *hp_dfxp, wchar_t *wcp_key_name, int i_default_value, int *ip_value)
+int dfxp_SessionReadIntegerValue(PT_HANDLE *hp_dfxp, const wchar_t *wcp_key_name, int i_default_value, int *ip_value)
 {
 	struct dfxpHdlType *cast_handle;
 
@@ -194,7 +194,7 @@ int dfxp_SessionReadIntegerValue(PT_HANDLE *hp_dfxp, wchar_t *wcp_key_name, int 
  * DESCRIPTION:
  *   Saves the passed real session value in the registry.
  */
-int dfxp_SessionWriteRealValue(PT_HANDLE *hp_dfxp, wchar_t *wcp_key_name, realtype r_value)
+int dfxp_SessionWriteRealValue(PT_HANDLE *hp_dfxp, const wchar_t *wcp_key_name, realtype r_value)
 {
 	struct dfxpHdlType *cast_handle;
 	wchar_t wcp_key_value[DFXP_REGISTRY_BUFFER_LENGTH];
@@ -259,7 +259,7 @@ int dfxp_SessionWriteRealValue(PT_HANDLE *hp_dfxp, wchar_t *wcp_key_name, realty
  *   If the last session info does not exist or if this is the first time
  *   run since installation, set to the default values.
  */
-int dfxp_SessionReadRealValue(PT_HANDLE *hp_dfxp, wchar_t *wcp_key_name, realtype r_default_value, realtype *rp_value)
+int dfxp_SessionReadRealValue(PT_HANDLE *hp_dfxp, const wchar_t *wcp_key_name, realtype r_default_value, realtype *rp_value)
 {
 	struct dfxpHdlType *cast_handle;
 

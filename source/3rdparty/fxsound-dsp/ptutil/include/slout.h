@@ -19,6 +19,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #define _SLOUT_H_
 
 #include "codedefs.h"
+#include <cstring>
+#include <cwchar>
 
 #define FIRST_LINE 1
 #define NEXT_LINE  2
@@ -49,6 +51,18 @@ public:
    virtual int Warning(int, char *);
 
    virtual int Display_Wide(int, wchar_t *);
+
+   // Const-correct adapters for string literals used by the legacy DSP sources.
+   int Display(int line, const char *message) { char buffer[SLOUT_MAX_MSG_STRLEN]{}; std::strncpy(buffer, message ? message : "", SLOUT_MAX_MSG_STRLEN - 1); return Display(line, buffer); }
+   int Message(int line, const char *message) { char buffer[SLOUT_MAX_MSG_STRLEN]{}; std::strncpy(buffer, message ? message : "", SLOUT_MAX_MSG_STRLEN - 1); return Message(line, buffer); }
+   int Error(int line, const char *message) { char buffer[SLOUT_MAX_MSG_STRLEN]{}; std::strncpy(buffer, message ? message : "", SLOUT_MAX_MSG_STRLEN - 1); return Error(line, buffer); }
+   int Warning(int line, const char *message) { char buffer[SLOUT_MAX_MSG_STRLEN]{}; std::strncpy(buffer, message ? message : "", SLOUT_MAX_MSG_STRLEN - 1); return Warning(line, buffer); }
+   int Display_Wide(int line, const wchar_t *message) { wchar_t buffer[SLOUT_MAX_MSG_STRLEN]{}; std::wcsncpy(buffer, message ? message : L"", SLOUT_MAX_MSG_STRLEN - 1); return Display_Wide(line, buffer); }
+#if defined( WIN32 )
+   int Message_Wide(int line, const wchar_t *message) { wchar_t buffer[SLOUT_MAX_MSG_STRLEN]{}; std::wcsncpy(buffer, message ? message : L"", SLOUT_MAX_MSG_STRLEN - 1); return Message_Wide(line, buffer); }
+   int Error_Wide(int line, const wchar_t *message) { wchar_t buffer[SLOUT_MAX_MSG_STRLEN]{}; std::wcsncpy(buffer, message ? message : L"", SLOUT_MAX_MSG_STRLEN - 1); return Error_Wide(line, buffer); }
+   int Warning_Wide(int line, const wchar_t *message) { wchar_t buffer[SLOUT_MAX_MSG_STRLEN]{}; std::wcsncpy(buffer, message ? message : L"", SLOUT_MAX_MSG_STRLEN - 1); return Warning_Wide(line, buffer); }
+#endif
 
 #if defined( WIN32 ) // Wide char functions only supported in WIN32 builds.
    virtual int Message_Wide(int, wchar_t *);
