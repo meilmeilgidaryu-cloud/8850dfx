@@ -9,10 +9,11 @@
  */
 #include "codedefs.h"
 #include "File.h"
+#include "pt_defs.h"
 
 #include <cwchar>
 
-FILE PT_DECLSPEC *fileOpen_Wide(wchar_t* path, wchar_t* mode, CSlout* logger)
+FILE PT_DECLSPEC *fileOpen_Wide(wchar_t* path, const wchar_t* mode, CSlout* logger)
 {
 	if (path == nullptr || mode == nullptr)
 		return nullptr;

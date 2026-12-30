@@ -16,7 +16,6 @@
 
 #include <stdio.h>
 #include <windows.h>
-#include <cwchar>
 
 #include "slout.h" 
 
@@ -28,44 +27,8 @@
 
 /* File.cpp */
 FILE PT_DECLSPEC *fileOpen(char *, char *, CSlout *);
-FILE PT_DECLSPEC *fileOpen_Wide(wchar_t *, wchar_t *, CSlout *);
+FILE PT_DECLSPEC *fileOpen_Wide(wchar_t *, const wchar_t *, CSlout *);
 
-inline FILE* fileOpen_Wide(wchar_t* path, const wchar_t* mode, CSlout* logger)
-{
-	if (mode == nullptr)
-		return nullptr;
-	wchar_t mutableMode[16]{};
-	std::wcsncpy(mutableMode, mode, 15);
-	mutableMode[15] = L'\\0';
-	return fileOpen_Wide(path, mutableMode, logger);
-}
-int PT_DECLSPEC fileExist(char *, int *);
-int PT_DECLSPEC fileExist_Wide(wchar_t *, int *);
-int PT_DECLSPEC fileDoesPathExist_Wide(wchar_t *wcp_file_path, int *ip_exist);
-int PT_DECLSPEC fileRemove(char *, CSlout *);
-int PT_DECLSPEC fileRemove_Wide(wchar_t *, CSlout *);
-int PT_DECLSPEC fileRemoveWithStatus_Wide(wchar_t *, int *, CSlout *);
-int PT_DECLSPEC fileSize_Wide(wchar_t *, unsigned __int64 *, CSlout *);
-int PT_DECLSPEC fileToString(char *, char *, int, CSlout *); 
-int PT_DECLSPEC fileToString_Wide(wchar_t *, char *, int , CSlout *);
-int PT_DECLSPEC fileToString_WithAllocation_Wide(wchar_t *, wchar_t **, int *, CSlout *);
-int PT_DECLSPEC fileWriteString_Wide(wchar_t *, wchar_t *, CSlout *);
-int PT_DECLSPEC fileIsNormalFile(char *, int *, CSlout *);
-int PT_DECLSPEC fileIsNormalFile_Wide(wchar_t *, int *, CSlout *);
-int PT_DECLSPEC fileIsDirectory(char *, int *, CSlout *);   
-int PT_DECLSPEC fileIsDirectory_Wide(wchar_t *, int *, CSlout *);   
-int PT_DECLSPEC fileSplitFullpath(char *, char *, char *, CSlout *);
-int PT_DECLSPEC fileSplitFullpath_Wide(wchar_t *, wchar_t *, wchar_t *, CSlout *);
-int PT_DECLSPEC fileGetDriveFromFullpath_Wide(wchar_t *, wchar_t *, CSlout *);
-int PT_DECLSPEC fileNumLines(char *, int *, CSlout *);
-int PT_DECLSPEC fileNumLines_Wide(wchar_t *, int *, CSlout *);
-int PT_DECLSPEC fileOkToWriteInDir(char *, int *, CSlout *);
-int PT_DECLSPEC fileOkToWriteInDir_Wide(wchar_t *, int *, CSlout *);
-int PT_DECLSPEC fileReadNextNonBlankLine_Wide(FILE *, wchar_t *, int, wchar_t *, int, int, int *);
-int PT_DECLSPEC fileCreateDirectory(char *, int *, CSlout *);
-int PT_DECLSPEC fileCreateDirectory_Wide(wchar_t *, int *, CSlout *);
-int PT_DECLSPEC fileWaitOnWriteBlock_Wide(wchar_t *, int *, CSlout *);
-int PT_DECLSPEC fileGetUNCFolderFromUNCpath_Wide(wchar_t *, wchar_t *, CSlout *);
 
 /* FileRm.cpp */
 int PT_DECLSPEC fileDirRemove(char *, CSlout *);
