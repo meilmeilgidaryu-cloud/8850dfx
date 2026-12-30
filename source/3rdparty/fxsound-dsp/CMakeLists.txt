@@ -30,6 +30,7 @@ set(FXSOUND_DSP_SOURCES
 	ptutil/COM/Comread.cpp
 	ptutil/COM/Comwave.cpp
 	ptutil/COM/Comwrite.cpp
+	ptutil/SLOUT/Slout.cpp
 	ptutil/dfxp/dfxpComm.cpp
 	ptutil/dfxp/dfxpEq.cpp
 	ptutil/dfxp/dfxpGet.cpp
