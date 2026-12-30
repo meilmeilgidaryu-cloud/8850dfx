@@ -36,6 +36,7 @@
 #define PSTR_COMPARE_FIRST_STRING_HIGHER	1
 
 #include <Windows.h>
+#include <cwchar>
 
 /* pstr.cpp */
 int PT_DECLSPEC pstrCalcLocationOfCharInStr(char *, char, int *, int *);
@@ -92,7 +93,7 @@ int PT_DECLSPEC pstrReallocAndAppendString_Wide(wchar_t **, wchar_t *);
 int PT_DECLSPEC pstrSplitIntoWords_Wide(wchar_t *, wchar_t ***, int *, int, wchar_t *);
 inline int pstrSplitIntoWords_Wide(wchar_t *text, wchar_t ***words, int *word_count, int max_words)
 {
-    wchar_t defaultWhiteSpace[] = L" \\t\\n";
+    wchar_t defaultWhiteSpace[] = L" \t\n";
     return pstrSplitIntoWords_Wide(text, words, word_count, max_words, defaultWhiteSpace);
 }
 int PT_DECLSPEC pstrGetLastError_Wide(wchar_t *, int);
