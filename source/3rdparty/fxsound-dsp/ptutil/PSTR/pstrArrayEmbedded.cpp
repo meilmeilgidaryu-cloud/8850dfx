@@ -5,6 +5,7 @@
  */
 #include "codedefs.h"
 #include "pt_defs.h"
+#include "slout.h"
 #include "pstr.h"
 #include <algorithm>
 #include <cwchar>
