@@ -67,7 +67,7 @@ DfxDspPrivate::DfxDspPrivate()
 
 	// Give each embedded plug-in its own registry namespace.
 	if (dfxpInit(&dfxp_handle_,
-		L"8850dfx", 23,
+		product_specific_.wcp_registry_product_name, 23,
 		14, 1, IS_FALSE,
 		IS_FALSE, 0,
 		IS_FALSE,
