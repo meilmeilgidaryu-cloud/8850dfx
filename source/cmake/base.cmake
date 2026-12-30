@@ -37,6 +37,15 @@ if(MSVC)
 		message(STATUS "MSVC /MP disabled with sccache; Ninja controls parallel compilation")
 	endif()
 
+	# /Zi makes concurrent cl.exe instances share a target PDB. sccache
+	# does not reliably serialize those compiler-side writes, even with /FS.
+	# /Z7 embeds the same debug data in each object file and avoids C1041.
+	if(CMAKE_C_COMPILER_LAUNCHER MATCHES "sccache" OR CMAKE_CXX_COMPILER_LAUNCHER MATCHES "sccache")
+		string(REPLACE "/Zi" "/Z7" CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE}")
+		string(REPLACE "/Zi" "/Z7" CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE}")
+		message(STATUS "MSVC debug information uses /Z7 with sccache")
+	endif()
+
 	set(ARCHITECTURE ${CMAKE_VS_PLATFORM_NAME})
 
 	# 32 bit x86 only, x64 has SSE2 anyway and ARM64 does not know the option
