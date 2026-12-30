@@ -123,33 +123,12 @@ int PT_DECLSPEC dfxSharedUtilFreeUp(PT_HANDLE **hpp_dfxSharedUtil)
  */
 int dfxSharedUtil_RegistryGetTopSharedFolderPath(PT_HANDLE *hp_dfxSharedUtil, wchar_t *wcp_top_shared_folder_path)
 {
-	struct dfxSharedUtilHdlType *cast_handle;
-    
-	cast_handle = (struct dfxSharedUtilHdlType *)(hp_dfxSharedUtil);
-
-	if (cast_handle == NULL)
-		return(NOT_OKAY);
-
-	wchar_t wcp_full_key_path[PT_MAX_PATH_STRLEN];
-	int key_exists;
-
 	if (wcp_top_shared_folder_path == NULL)
-		return(NOT_OKAY);
-
-	swprintf(wcp_top_shared_folder_path, L"");
-
-	swprintf(wcp_full_key_path, L"%s\\%s\\%s\\%s", DFXP_REGISTRY_TOP_WIDE, 
-			     DFXP_REGISTRY_DFX_PRODUCT_NAME_WIDE, 
-				  DFXP_REGISTRY_SHARED_WIDE,
-		        DFXP_REGISTRY_TOP_SHARED_FOLDER_WIDE);
-
-	if (regReadKey_Wide(REG_LOCAL_MACHINE, wcp_full_key_path, &key_exists, wcp_top_shared_folder_path,
-				(unsigned long)DFXP_REGISTRY_BUFFER_LENGTH) != OKAY)
-	         return(NOT_OKAY);
-
-	return(OKAY);
+		return NOT_OKAY;
+	wcp_top_shared_folder_path[0] = L'\0';
+	// Embedded instances do not load the FxSound desktop shared-memory DLL.
+	return OKAY;
 }
-
 /*
  * FUNCTION: dfxSharedUtilSetSpectrumValues() 
  * DESCRIPTION:
