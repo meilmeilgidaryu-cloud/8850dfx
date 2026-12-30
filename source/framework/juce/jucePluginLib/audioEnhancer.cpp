@@ -18,7 +18,7 @@ namespace pluginLib
 		std::unique_ptr<DfxDsp> dsp;
 		std::vector<float> interleavedInput;
 		std::vector<float> interleavedOutput;
-		std::array<float, kEqBandCount> frequencies{};
+		std::array<std::atomic<float>, kEqBandCount> frequencies{};
 		size_t bandCount = 0;
 
 		bool appliedValid = false;
@@ -76,7 +76,7 @@ namespace pluginLib
 			float frequency = 0.0f;
 			if (!m_impl->dsp->getDefaultEqBandFrequency(static_cast<int>(band), &frequency) || frequency <= 0.0f)
 				frequency = 31.5f * std::pow(2.0f, static_cast<float>(band));
-			m_impl->frequencies[band] = frequency;
+			m_impl->frequencies[band].store(frequency, std::memory_order_relaxed);
 		}
 
 		m_impl->appliedValid = false;
@@ -200,7 +200,7 @@ namespace pluginLib
 	{
 #if JUCE_WINDOWS
 		const auto count = m_bandCount.load(std::memory_order_acquire);
-		return band < count ? m_impl->frequencies[band] : 0.0f;
+		return band < count ? m_impl->frequencies[band].load(std::memory_order_relaxed) : 0.0f;
 #else
 		(void)band;
 		return 0.0f;
