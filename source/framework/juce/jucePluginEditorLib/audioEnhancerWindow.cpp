@@ -25,12 +25,12 @@ namespace jucePluginEditorLib
 			{
 				setOpaque(true);
 				m_title.setText("OUTPUT AUDIO ENHANCER", juce::dontSendNotification);
-				m_title.setFont(juce::Font(juce::FontOptions(22.0f, juce::Font::bold)));
+				m_title.setFont(juce::Font(22.0f, juce::Font::bold));
 				m_title.setColour(juce::Label::textColourId, juce::Colour(0xfff4f6fa));
 				addAndMakeVisible(m_title);
 
 				m_subtitle.setText("FxSound DSP  •  Real-time output processing", juce::dontSendNotification);
-				m_subtitle.setFont(juce::Font(juce::FontOptions(12.0f)));
+				m_subtitle.setFont(juce::Font(12.0f));
 				m_subtitle.setColour(juce::Label::textColourId, juce::Colour(0xff9da7b6));
 				addAndMakeVisible(m_subtitle);
 
@@ -68,14 +68,14 @@ namespace jucePluginEditorLib
 					m_effectLabels[i].setText(effectNames[i], juce::dontSendNotification);
 					m_effectLabels[i].setJustificationType(juce::Justification::centred);
 					m_effectLabels[i].setColour(juce::Label::textColourId, juce::Colour(0xffd5dbe5));
-					m_effectLabels[i].setFont(juce::Font(juce::FontOptions(12.0f)));
+					m_effectLabels[i].setFont(juce::Font(12.0f));
 					addAndMakeVisible(m_effectLabels[i]);
 				}
 
 				m_eqCount = 0;
 
 				m_eqHeading.setText("31-BAND GRAPHIC EQUALIZER", juce::dontSendNotification);
-				m_eqHeading.setFont(juce::Font(juce::FontOptions(14.0f, juce::Font::bold)));
+				m_eqHeading.setFont(juce::Font(14.0f, juce::Font::bold));
 				m_eqHeading.setColour(juce::Label::textColourId, juce::Colour(0xffe5eaf1));
 				addAndMakeVisible(m_eqHeading);
 
@@ -93,7 +93,7 @@ namespace jucePluginEditorLib
 					? "The DSP engine will initialise when the host starts audio."
 					: "FxSound DfxDsp  •  All processing is local to this plug-in instance  •  AGPL-3.0",
 					juce::dontSendNotification);
-				m_footer.setFont(juce::Font(juce::FontOptions(10.5f)));
+				m_footer.setFont(juce::Font(10.5f));
 				m_footer.setColour(juce::Label::textColourId, juce::Colour(0xff8793a4));
 				addAndMakeVisible(m_footer);
 
@@ -180,7 +180,7 @@ namespace jucePluginEditorLib
 					m_eqLabels[i].setText(formatFrequency(m_enhancer.getEqBandFrequency(i)), juce::dontSendNotification);
 					m_eqLabels[i].setJustificationType(juce::Justification::centred);
 					m_eqLabels[i].setColour(juce::Label::textColourId, juce::Colour(0xffc0cad8));
-					m_eqLabels[i].setFont(juce::Font(juce::FontOptions(10.5f)));
+					m_eqLabels[i].setFont(juce::Font(10.5f));
 					addAndMakeVisible(m_eqLabels[i]);
 				}
 
