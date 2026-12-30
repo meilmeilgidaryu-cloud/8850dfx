@@ -16,6 +16,7 @@
 
 #include <stdio.h>
 #include <windows.h>
+#include <cwchar>
 
 #include "slout.h" 
 
@@ -28,6 +29,16 @@
 /* File.cpp */
 FILE PT_DECLSPEC *fileOpen(char *, char *, CSlout *);
 FILE PT_DECLSPEC *fileOpen_Wide(wchar_t *, wchar_t *, CSlout *);
+
+inline FILE* fileOpen_Wide(wchar_t* path, const wchar_t* mode, CSlout* logger)
+{
+	if (mode == nullptr)
+		return nullptr;
+	wchar_t mutableMode[16]{};
+	std::wcsncpy(mutableMode, mode, 15);
+	mutableMode[15] = L'\\0';
+	return fileOpen_Wide(path, mutableMode, logger);
+}
 int PT_DECLSPEC fileExist(char *, int *);
 int PT_DECLSPEC fileExist_Wide(wchar_t *, int *);
 int PT_DECLSPEC fileDoesPathExist_Wide(wchar_t *wcp_file_path, int *ip_exist);

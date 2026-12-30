@@ -1622,7 +1622,7 @@ int PT_DECLSPEC pstrGetLastError_Wide(wchar_t *wcp_last_error, int i_buffer_leng
 
 	dwLastError = GetLastError(); 
 
-	if (FormatMessage(FORMAT_MESSAGE_FROM_SYSTEM, NULL, dwLastError, 0, wcp_last_error, i_buffer_length, NULL) == 0)
+	if (FormatMessageW(FORMAT_MESSAGE_FROM_SYSTEM, NULL, dwLastError, 0, wcp_last_error, i_buffer_length, NULL) == 0)
 		return(NOT_OKAY);
 
 	return(OKAY);
@@ -1916,7 +1916,7 @@ int PT_DECLSPEC pstrTruncate_Wide(wchar_t *wcp_original_string, wchar_t *wcp_tru
 	/* Check if no truncation is needed */
 	if (i_truncated_length >= i_orig_length)
 	{
-		wsprintf(wcp_truncated_string, L"%s", wcp_original_string);
+		wsprintfW(wcp_truncated_string, L"%s", wcp_original_string);
 		return(OKAY);
 	}
 
