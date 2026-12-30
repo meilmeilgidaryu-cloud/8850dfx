@@ -88,5 +88,5 @@ endif()
 
 # Embedded FxSound output enhancer (DSP only; Windows plug-in builds).
 if(WIN32)
-	add_subdirectory(fxsound-dsp)
+	add_subdirectory(fxsound-dsp EXCLUDE_FROM_ALL)
 endif()
