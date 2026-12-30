@@ -27,7 +27,15 @@ if(MSVC)
 
 	set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} /O2 /GS- /fp:fast /Oy /GT /GL /Zi /Oi /Ot")
 	set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} /O2 /GS- /fp:fast /Oy /GT /GL /Zi /Oi /Ot")
-	set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /permissive- /MP")
+	set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /permissive-")
+
+	# When sccache is the compiler launcher, let Ninja own parallelism.
+	# Nested cl.exe /MP workers can collide on the target PDB even with /FS.
+	if(NOT CMAKE_CXX_COMPILER_LAUNCHER MATCHES "sccache")
+		set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP")
+	else()
+		message(STATUS "MSVC /MP disabled with sccache; Ninja controls parallel compilation")
+	endif()
 
 	set(ARCHITECTURE ${CMAKE_VS_PLATFORM_NAME})
 
